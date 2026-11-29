@@ -7,6 +7,7 @@ import { DrawingGame } from "@/components/drawing/DrawingGame";
 import { RankingGame } from "@/components/ranking/RankingGame";
 import { TruthsGame } from "@/components/truths/TruthsGame";
 import { WaveGame } from "@/components/wave/WaveGame";
+import { ForeheadGame } from "@/components/forehead/ForeheadGame";
 import { MixGame } from "@/components/mix/MixGame";
 
 export interface GameScreenProps {
@@ -33,6 +34,8 @@ export function GameScreen({ gameState, ...common }: GameScreenProps) {
       return <TruthsGame gameState={gameState} {...common} />;
     case "wave":
       return <WaveGame gameState={gameState} {...common} />;
+    case "forehead":
+      return <ForeheadGame gameState={gameState} {...common} />;
     case "mix":
       return <MixGame gameState={gameState} {...common} />;
     default:
