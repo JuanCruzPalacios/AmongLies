@@ -25,6 +25,7 @@ tomó: no hace falta volver a preguntarlas.
 | 6 — Workshop (listas de palabras y presets de reglas) | ✅ hecha |
 | 7 — Ajustes, salas públicas, moderación con panel de admin, i18n, sonido, responsive | ✅ hecha |
 | 8 — Tests, deploy, actualizar la documentación del TP | ✅ hecha |
+| 9 — Juegos de fiesta y modo aleatorio (después de la entrega) | ✅ hecha |
 
 ## Decisiones de producto (definitivas)
 
@@ -281,7 +282,8 @@ Revisión contra la consigna del 2.° parcial y lo que faltaba:
   en lugar del spec de la plantilla de NestJS.
 - **Datos de demostración** (`supabase/seed/demo.sql`): cuentas AdminDemo, JugadorDemo y
   AmigaDemo (contraseña `AmongLies2026`) más contenido.
-- Workflow `mantener-activo.yml`: consulta Supabase cada 3 días (el proyecto se pausó dos veces).
+- Workflow `mantener-activo.yml`: consulta Supabase todos los días, con un login (el proyecto se
+  pausó dos veces).
 - `docs/ENTREGA.md` (cómo probar: link, cuentas y dónde está cada punto de la consigna) y
   `docs/DEVOLUCIONES.md` (observaciones de las entregas anteriores y dónde se resolvieron).
 - Limpieza: fuera `vercel.json`, `railway.*.json`, `PLAN_MVP.md` y el README de la plantilla
@@ -297,6 +299,38 @@ Revisión contra la consigna del 2.° parcial y lo que faltaba:
   pago de Render (Starter) no duerme: decisión de Juan.
 - Railway quedó configurado en el repo (`railway.*.json`) pero la cuenta tiene la prueba
   vencida: no se usa.
+
+## Fase 9 — juegos de fiesta y modo aleatorio (después de la entrega)
+El profe ya había corregido y aprobado: se trabajó directo sobre `main` (una rama `feat/…` por
+juego, mergeada con `--no-ff`). Ideas y reglas de partida en la rama `ideas/juegos`.
+- **Decisión:** todos los juegos nuevos son de **puntaje individual**, sin equipos ni modos
+  cooperativos, para que el modo aleatorio pueda mezclarlos con los de deducción.
+- **Base común:** `PartyEngine` (rondas, timer por fase con pausa, pantalla de puntos con
+  "Seguir", salida de jugadores, estadísticas). Las estadísticas usan las columnas genéricas de
+  `player_stats` (partidas = rondas jugadas, puntos): **sin migración**. En la web, `PartyGame`
+  (encabezado, reporte, pausa, chat, puntos de la ronda y final) y `GameChat` separado.
+- **Ranking secreto:** número secreto del 1 al 100, palabra sin números ni pistas como "cien",
+  cada uno ordena las palabras (arrastrando o con ↑↓). Puntos por pares bien ordenados (sobre
+  10) y por cuántos ubicaron bien la propia. 40 temas por idioma.
+- **Dos verdades y una mentira:** tres frases (5 a 120 caracteres, insultos censurados),
+  interrogatorio opcional por el chat, votación. +1 por adivinar; el autor +1 por cada uno que
+  no la adivinó y +2 si nadie la adivinó.
+- **Onda:** escala con dos extremos (40 por idioma), punto secreto entre 5 y 95, pista sin
+  números. Dial: 4 puntos a ≤4 de distancia, 3 a ≤9, 2 a ≤19; el psíquico suma el promedio
+  de los demás. Si no da la pista a tiempo, se saltea su turno.
+- **En la frente:** 60 cartas por idioma con sinónimos; preguntas de sí/no respondidas con
+  botones (mayoría; empate = "no sé"); se acepta la respuesta sin tildes, artículos ni plural y
+  con un error de tipeo en palabras largas. Hasta 3 intentos; puntos 6 a 2 según las preguntas
+  usadas, y +1 a cada uno que respondió si acertó. **Modo edad:** edad de 5 a 90, un intento,
+  3 puntos exacta, 2 a ≤5 años, 1 a ≤10.
+- **Modo aleatorio:** `MixEngine` sortea entre los juegos elegidos (interruptor por juego),
+  sin repetir el anterior, con ajustes rápidos (deducción: 1 partida de hasta 2 rondas; fiesta:
+  1 ronda, y cada juego puede achicarse con `mixOverrides`, p. ej. 2 psíquicos en Onda).
+  Muestra el final de cada juego 8 s y un intermedio con el marcador general.
+- Se arregló de paso un bug viejo: los errores de las acciones del juego no se mostraban en
+  la pantalla de juego (ahora aparece el aviso).
+- **Probado:** 363 tests unitarios; suites nuevas `ranking`, `verdades`, `onda`, `frente`
+  (modo palabra y modo edad) y `aleatorio`, más la regresión de las suites de invitados.
 
 ## Pendientes de Juan (no los puede hacer Claude)
 - [ ] En Supabase, *Authentication → Sign In / Providers → Email*: desactivar **Confirm email**

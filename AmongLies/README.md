@@ -1,8 +1,9 @@
 # AmongLies
 
-Plataforma de minijuegos sociales de deducción en tiempo real, para jugar con amigos desde el
-navegador (escritorio o celular). En todos los juegos hay uno o más **impostores** escondidos
-entre los jugadores y el grupo tiene que descubrirlos votando.
+Plataforma de minijuegos sociales en tiempo real, para jugar con amigos desde el navegador
+(escritorio o celular). Hay juegos de **deducción**, con uno o más impostores escondidos que el
+grupo tiene que descubrir votando, y juegos **de fiesta** con puntaje individual. El **modo
+aleatorio** juega una ronda de cada uno, sorteados, con un marcador general.
 
 - **Jugar:** https://amonglies-web.onrender.com
 - Servidor: https://amonglies-server.onrender.com (plan gratis de Render: si estuvo un rato sin
@@ -17,11 +18,17 @@ entre los jugadores y el grupo tiene que descubrirlos votando.
 | **El Impostor** | Los inocentes ven una palabra secreta; el impostor no. Por turnos, cada uno escribe una palabra relacionada; después se discute y se vota a quién expulsar. |
 | **Impostor por tiempo** | Cada ronda hay un tiempo objetivo que sólo ven los inocentes. En su turno, cada uno toca EMPEZAR y PARAR sin ver el reloj; el impostor tiene que adivinar cuánto esperar. |
 | **Impostor dibujo** | Todos dibujan la misma palabra en un lienzo compartido, con poca tinta por turno; el impostor no conoce la palabra y tiene que disimular. Se puede dibujar con el dedo. |
+| **Ranking secreto** | Hay un tema con dos extremos y cada uno recibe un número secreto del 1 al 100. Cada uno escribe una palabra que lo represente (sin números) y después ordena, por su cuenta, las palabras de todos. Suma por acertar el orden y porque los demás entiendan la suya. |
+| **Dos verdades y una mentira** | Cada uno escribe tres frases sobre sí mismo y marca la mentira. En su presentación, los demás preguntan por el chat y votan cuál es la falsa. |
+| **Onda** | Por turnos, un psíquico ve un punto secreto en una escala (p. ej. Frío ↔ Caliente) y da una pista. Cada uno marca en su dial dónde cree que está; suma según qué tan cerca quedó. |
+| **En la frente** | Por turnos, uno tiene una carta que ven todos menos él. Hace preguntas de sí o no, los demás responden con botones (gana la mayoría) y arriesga. En el **modo edad** la carta es una edad y se adivina con un número. |
+| **Modo aleatorio** | El admin elige qué juegos entran y cuántos se juegan: se sortea un juego por vez (sin repetir el anterior), se juega una ronda corta y los puntos van a un marcador general. |
 
-Los tres comparten las reglas de deducción: un juego tiene varias **partidas**; en cada partida
+Los tres juegos de deducción comparten las reglas de deducción: un juego tiene varias **partidas**; en cada partida
 se eligen los impostores, que siguen en todas sus **rondas**. La partida termina cuando se expulsa
 a todos los impostores (ganan los inocentes) o cuando quedan tantos impostores como inocentes.
-Mínimo 4 jugadores, sin máximo.
+Mínimo 4 jugadores, sin máximo. Los juegos de fiesta se juegan por rondas, cada uno suma sus
+propios puntos (no hay equipos) y entre ronda y ronda se muestra el puntaje.
 
 **Reglas configurables por el admin de la sala:** cantidad de partidas e impostores, tope de
 rondas, tiempos de turno, discusión y votación, pista de categoría para el impostor, voto
@@ -76,7 +83,9 @@ AmongLies/
   jugador sólo lo que puede ver (el impostor nunca recibe la palabra).
 - **Motores de juego:** `DeductionEngine` tiene todo lo común (partidas, rondas, votación,
   desempates, puntaje, pausa) y `ImpostorEngine`, `TimeEngine` y `DrawingEngine` sólo definen
-  la actividad de cada ronda. Se registran en un registry de juegos.
+  la actividad de cada ronda. `PartyEngine` hace lo mismo para los juegos de fiesta (rondas,
+  timers con pausa, pantalla de puntos, salida de jugadores) y `MixEngine` arma el modo
+  aleatorio envolviendo a los otros motores. Todos se registran en un registry de juegos.
 - **Supabase:** autenticación (el servidor verifica los JWT con el JWKS público) y base de datos
   — `profiles`, `player_stats`, `friendships`, `workshop_items`, `workshop_likes`, `reports` —
   con **RLS en todas las tablas**. El navegador sólo lee lo público o lo propio; escribe el
@@ -120,7 +129,7 @@ npm run check-secrets    # busca credenciales en los archivos versionados
 node e2e/run.cjs         # pruebas de punta a punta (ver e2e/README.md)
 ```
 
-- **Tests unitarios** de las reglas de los tres juegos, sala, validación, amigos, workshop y
+- **Tests unitarios** de las reglas de los siete juegos y el modo aleatorio, sala, validación, amigos, workshop y
   moderación, con umbral mínimo de cobertura de ramas.
 - **Tests de integración:** el servidor completo levantado en un puerto libre, usado por HTTP y
   Socket.io como lo usa el navegador.

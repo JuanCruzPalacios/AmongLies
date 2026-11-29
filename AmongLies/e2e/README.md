@@ -45,6 +45,11 @@ Las capturas quedan en `e2e/output/` (no se commitean).
 | `carrera-al-entrar` | Un mensaje enviado justo cuando el otro entra no se pierde. |
 | `expulsado` | El anfitrión saca a un jugador: vuelve al inicio con un aviso. |
 | `sala-perdida` | El servidor se reinicia o está dormido: aviso de sala perdida y "Despertando el servidor…". |
+| `ranking` | Ranking secreto: palabra sin números, ordenar las palabras, puntos y estadísticas de la ronda. |
+| `verdades` | Dos verdades y una mentira: escribir las frases, presentar, votar y revelar. |
+| `onda` | Onda: el psíquico ve el punto y da la pista (rechaza números), los demás marcan su dial. |
+| `frente` | En la frente en modo palabra y modo edad: la carta no le llega al que la tiene, preguntas por mayoría, respuesta normalizada. |
+| `aleatorio` | Modo aleatorio: elegir juegos, jugar uno tras otro, intermedio y marcador general. |
 
 **Cuentas** (crean cuentas temporales confirmadas en Supabase y las borran al terminar):
 

@@ -44,7 +44,7 @@ Casos que cubre la suite (origen entre paréntesis):
 
 ## 2. Suite de tests
 
-291 tests en `apps/server/src/**/*.spec.ts`. Todos verifican **valores concretos**
+363 tests en `apps/server/src/**/*.spec.ts`. Todos verifican **valores concretos**
 (nada de `toBeDefined()`), incluyen el camino de error y los bordes.
 
 | Archivo | Qué prueba | Bordes destacados |
@@ -70,6 +70,11 @@ Casos que cubre la suite (origen entre paréntesis):
 | `moderation/profanity.spec.ts` (Fase 7) | Filtro de insultos (está en shared: lo usan el servidor y la web) | mayúsculas, acentos, letras estiradas, leetspeak (`p3l0tud0`, `$hit`), plurales, palabras pegadas conocidas; **no** marca "computadora", "disputa", "Scunthorpe", "class"; la censura respeta signos, emojis y el largo |
 | `moderation/moderation.rules.spec.ts` (Fase 7) | Suspensiones, reportes y límite de reportes | 0/negativos/decimales/más de 365 días; permanente; suspensión vencida un segundo antes; motivo inventado; detalle de 400 → 300; ventana del límite |
 | `room/room.store.spec.ts` (Fase 7) | Listado de salas públicas | privada por defecto; sólo campos públicos (sin chat ni ajustes); orden: lobby antes que en juego y más jugadores primero |
+| `ranking/ranking.rules.spec.ts` y `ranking.engine.spec.ts` (Fase 9) | Ranking secreto: números, palabra válida, puntaje del orden | números con separación mínima, palabra con dígitos o "cien"/"máximo", orden con ids repetidos o faltantes, nadie ve el número ajeno ni el autor si está oculto |
+| `truths/truths.engine.spec.ts` (Fase 9) | Dos verdades y una mentira | frases mezcladas sin la mentira marcada, el que presenta no vota, nadie adivina (+2), 2 presentaciones por ronda, quien no escribe no presenta, se va el que presenta sin saltear a nadie |
+| `wave/wave.engine.spec.ts` (Fase 9) | Onda | distancias 4/5, 9/10, 19/20; sólo el psíquico ve el punto; pista con números; el psíquico no marca; pista vencida; se va el psíquico |
+| `forehead/forehead.engine.spec.ts` (Fase 9) | En la frente y el modo edad | tildes, artículos, plural y un error de tipeo; palabras cortas sin tolerancia; empate = "no sé"; sin preguntas pero con intentos; edad exacta / a 5 / a 10 / a 11; el que tiene la carta nunca la recibe |
+| `mix/mix.engine.spec.ts` (Fase 9) | Modo aleatorio | sin juegos elegidos, ajustes rápidos (y los propios de cada juego), final del juego → marcador → otro juego, "Seguir" sin esperar, pausa, estadísticas por juego |
 
 Como los impostores se eligen al azar, la suite se corrió 5 veces seguidas para confirmar
 que no hay tests que pasen "por casualidad".
@@ -127,7 +132,7 @@ verifica valores concretos (fases recorridas, puntaje, lo que guardó la base) y
 
 | Grupo | Suites | Checks |
 |---|---|---|
-| Invitados (no tocan la base; **las corre el CI**) | `impostor`, `tiempo`, `dibujo`, `dibujo-celular`, `recarga`, `reconexion`, `servidor`, `salas-publicas`, `chat`, `carrera-al-entrar`, `sala-perdida`, `expulsado` | ≈120 |
+| Invitados (no tocan la base; **las corre el CI**) | `impostor`, `tiempo`, `dibujo`, `dibujo-celular`, `recarga`, `reconexion`, `servidor`, `salas-publicas`, `chat`, `carrera-al-entrar`, `sala-perdida`, `expulsado`, `ranking`, `verdades`, `onda`, `frente`, `aleatorio` | ≈197 |
 | Cuentas (crean cuentas temporales en Supabase y las borran al terminar) | `cuenta-y-estadisticas`, `amigos`, `workshop`, `moderacion`, `ajustes` | 81 |
 
 - `servidor` le manda al servidor lo que un cliente modificado podría mandar (votar dos veces,
@@ -140,7 +145,7 @@ verifica valores concretos (fases recorridas, puntaje, lo que guardó la base) y
 - Las cuentas de prueba se borran siempre (con reintentos); si una no se puede borrar, la
   suite falla. Después de cada corrida se verificó en la base que no quedaran usuarios de prueba.
 
-Las 17 suites (≈201 checks: algunos dependen de a quién le toque ser impostor) pasan contra el build de producción local; las de invitados también
+Las 22 suites (≈278 checks: algunos dependen de a quién le toque ser impostor) pasan contra el build de producción local; las de invitados también
 pasan con el servidor **sin** credenciales de Supabase, que es como corren en el CI.
 
 ## 6. Guardrails
@@ -180,7 +185,7 @@ y la web recién compilados (job `e2e`; si fallan, sube las capturas y los logs)
 > Para que el CI bloquee merges hay que activarlo en GitHub:
 > *Settings → Branches → Add rule → Require status checks to pass before merging* → `verificar` y `e2e`.
 
-Además, `.github/workflows/mantener-activo.yml` consulta Supabase cada 3 días: el plan gratis
+Además, `.github/workflows/mantener-activo.yml` consulta Supabase todos los días (con un login): el plan gratis
 pausa el proyecto después de 7 días sin actividad (pasó dos veces) y, mientras está pausado,
 no andan las cuentas.
 
