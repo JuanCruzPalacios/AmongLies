@@ -7,6 +7,8 @@ export * from './deduction';
 export * from './impostor';
 export * from './time';
 export * from './drawing';
+export * from './party';
+export * from './ranking';
 export * from './social';
 export * from './workshop';
 export * from './moderation';

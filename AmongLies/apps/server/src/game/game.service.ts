@@ -21,6 +21,7 @@ export class GameService {
   startGame(room: Room, callbacks: EngineCallbacks): string | null {
     if (!room.selectedGameId) return 'no_game_selected';
     const registration = getGameRegistration(room.selectedGameId);
+    if (!registration) return 'no_game_selected';
 
     const wordLists = resolveWordLists(
       room.gameSettings.selectedWordLists,
@@ -39,6 +40,7 @@ export class GameService {
       room.gameSettings,
       callbacks,
       wordLists,
+      { locale: room.settings.locale },
     );
     this.activeGames.set(room.code, engine);
     this.roomStore.setState(room.code, 'playing');

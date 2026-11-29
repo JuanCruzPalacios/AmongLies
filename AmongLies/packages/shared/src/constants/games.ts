@@ -78,6 +78,7 @@ function deductionSchema(own: GameSettingSchema[]): GameSettingSchema[] {
 
 export const GAME_IMPOSTOR: GameDefinition = {
   id: 'impostor',
+  kind: 'deduction',
   emoji: '🎭',
   name: {
     es: 'El Impostor',
@@ -130,6 +131,7 @@ export const GAME_IMPOSTOR: GameDefinition = {
 
 export const GAME_TIME: GameDefinition = {
   id: 'time',
+  kind: 'deduction',
   emoji: '⏱️',
   name: {
     es: 'Impostor por tiempo',
@@ -182,6 +184,7 @@ export const GAME_TIME: GameDefinition = {
 
 export const GAME_DRAWING: GameDefinition = {
   id: 'drawing',
+  kind: 'deduction',
   emoji: '🎨',
   name: {
     es: 'Impostor dibujo',
@@ -257,7 +260,61 @@ export const GAME_DRAWING: GameDefinition = {
   ]),
 };
 
-export const ALL_GAMES: GameDefinition[] = [GAME_IMPOSTOR, GAME_TIME, GAME_DRAWING];
+/** Cantidad de rondas de los juegos de rondas (en el modo aleatorio se juega una). */
+const PARTY_ROUNDS: GameSettingSchema = {
+  key: 'rounds',
+  label: { es: 'Rondas', en: 'Rounds' },
+  type: 'number',
+  default: 3,
+  min: 1,
+  max: 10,
+};
+
+export const GAME_RANKING: GameDefinition = {
+  id: 'ranking',
+  kind: 'party',
+  emoji: '📊',
+  name: {
+    es: 'Ranking secreto',
+    en: 'Secret Ranking',
+  },
+  description: {
+    es: 'Cada uno tiene un número secreto del 1 al 100 y lo describe con una palabra. Después, ordená las palabras de todos de menor a mayor.',
+    en: 'Everyone gets a secret number from 1 to 100 and describes it with a word. Then sort everyone\'s words from lowest to highest.',
+  },
+  minPlayers: 4,
+  maxPlayers: null,
+  supportedModes: ['chat', 'voice'],
+  availableLocales: ['es', 'en'],
+  usesWordLists: false,
+  settingsSchema: [
+    PARTY_ROUNDS,
+    {
+      key: 'writeTimeSeconds',
+      label: { es: 'Tiempo para escribir (seg)', en: 'Time to write (sec)' },
+      type: 'number',
+      default: 45,
+      min: 20,
+      max: 120,
+    },
+    {
+      key: 'orderTimeSeconds',
+      label: { es: 'Tiempo para ordenar (seg)', en: 'Time to sort (sec)' },
+      type: 'number',
+      default: 90,
+      min: 30,
+      max: 180,
+    },
+    {
+      key: 'showAuthors',
+      label: { es: 'Mostrar quién escribió cada palabra', en: 'Show who wrote each word' },
+      type: 'boolean',
+      default: false,
+    },
+  ],
+};
+
+export const ALL_GAMES: GameDefinition[] = [GAME_IMPOSTOR, GAME_TIME, GAME_DRAWING, GAME_RANKING];
 
 export function getGameDefinition(id: string): GameDefinition | undefined {
   return ALL_GAMES.find((game) => game.id === id);

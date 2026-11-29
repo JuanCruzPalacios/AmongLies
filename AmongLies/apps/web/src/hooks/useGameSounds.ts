@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { GameView } from "@amonglies/shared";
+import type { DeductionView } from "@amonglies/shared";
 import { playSfx } from "@/lib/sound";
 
 /** Efectos de la partida: tu turno, votación, resultados, victoria/derrota y expulsión. */
-export function useGameSounds(gameState: GameView, myId: string): void {
+export function useGameSounds(gameState: DeductionView, myId: string): void {
   const prev = useRef<{ phase: string; myTurn: boolean; eliminated: boolean } | null>(null);
 
   useEffect(() => {

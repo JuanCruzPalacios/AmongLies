@@ -24,6 +24,15 @@ export class PausableTimers {
     if (!this.paused) this.schedule(name, entry);
   }
 
+  /** ms que faltan para que venza `name` (null si no existe). */
+  remaining(name: string): number | null {
+    const entry = this.timers.get(name);
+    if (!entry) return null;
+    return this.paused
+      ? entry.remaining
+      : Math.max(0, entry.dueAt - Date.now());
+  }
+
   clear(name: string): void {
     clearTimeout(this.timers.get(name)?.handle);
     this.timers.delete(name);
