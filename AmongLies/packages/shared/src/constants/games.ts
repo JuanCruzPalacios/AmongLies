@@ -371,8 +371,56 @@ export const GAME_TRUTHS: GameDefinition = {
   ],
 };
 
+export const GAME_WAVE: GameDefinition = {
+  id: 'wave',
+  kind: 'party',
+  emoji: '📡',
+  name: {
+    es: 'Onda',
+    en: 'Wavelength',
+  },
+  description: {
+    es: 'El psíquico ve un punto secreto en una escala y da una pista. Cada uno marca en su dial dónde cree que está.',
+    en: 'The psychic sees a secret point on a scale and gives a clue. Everyone marks on their dial where they think it is.',
+  },
+  minPlayers: 4,
+  maxPlayers: null,
+  supportedModes: ['chat', 'voice'],
+  availableLocales: ['es', 'en'],
+  usesWordLists: false,
+  mixOverrides: { psychicsPerRound: 2 },
+  settingsSchema: [
+    { ...PARTY_ROUNDS, default: 1, max: 5 },
+    {
+      key: 'clueTimeSeconds',
+      label: { es: 'Tiempo para dar la pista (seg)', en: 'Time to give the clue (sec)' },
+      type: 'number',
+      default: 40,
+      min: 15,
+      max: 120,
+    },
+    {
+      key: 'guessTimeSeconds',
+      label: { es: 'Tiempo para marcar el dial (seg)', en: 'Time to set the dial (sec)' },
+      type: 'number',
+      default: 30,
+      min: 10,
+      max: 90,
+    },
+    {
+      key: 'psychicsPerRound',
+      label: { es: 'Psíquicos por ronda', en: 'Psychics per round' },
+      type: 'number',
+      default: 0,
+      min: 0,
+      max: 10,
+      zeroLabel: { es: 'Todos', en: 'Everyone' },
+    },
+  ],
+};
+
 /** Los juegos que pueden salir en el modo aleatorio. */
-export const MIX_GAMES: GameDefinition[] = [GAME_IMPOSTOR, GAME_TIME, GAME_DRAWING, GAME_RANKING, GAME_TRUTHS];
+export const MIX_GAMES: GameDefinition[] = [GAME_IMPOSTOR, GAME_TIME, GAME_DRAWING, GAME_RANKING, GAME_TRUTHS, GAME_WAVE];
 
 /** Clave del ajuste del modo aleatorio que incluye (o no) un juego en el sorteo. */
 export const mixIncludeKey = (gameId: string) => `include_${gameId}`;
