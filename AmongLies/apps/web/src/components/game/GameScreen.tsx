@@ -5,6 +5,7 @@ import { ImpostorGame } from "@/components/impostor/ImpostorGame";
 import { TimeGame } from "@/components/time/TimeGame";
 import { DrawingGame } from "@/components/drawing/DrawingGame";
 import { RankingGame } from "@/components/ranking/RankingGame";
+import { TruthsGame } from "@/components/truths/TruthsGame";
 import { MixGame } from "@/components/mix/MixGame";
 
 export interface GameScreenProps {
@@ -27,6 +28,8 @@ export function GameScreen({ gameState, ...common }: GameScreenProps) {
       return <DrawingGame gameState={gameState} {...common} />;
     case "ranking":
       return <RankingGame gameState={gameState} {...common} />;
+    case "truths":
+      return <TruthsGame gameState={gameState} {...common} />;
     case "mix":
       return <MixGame gameState={gameState} {...common} />;
     default:

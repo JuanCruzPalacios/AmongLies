@@ -31,6 +31,8 @@ export interface GameDefinition {
   /** Sólo acepta listas de palabras dibujables. */
   drawableWordsOnly?: boolean;
   emoji: string;
+  /** Ajustes que pisan los de por defecto al jugarse como una ronda del modo aleatorio. */
+  mixOverrides?: GameSettingsValues;
 }
 
 export interface GameSettingSchema {

@@ -8,6 +8,7 @@ import type { TimePlayerView } from './time';
 import type { DrawEvent, DrawingPlayerView } from './drawing';
 import type { RankingPlayerView } from './ranking';
 import type { MixPlayerView } from './mix';
+import type { TruthsPlayerView } from './truths';
 import type { WorkshopAck, WorkshopDraft } from './workshop';
 import type { AdminUserView, ModerationAck, ReportInput, ReportStatus, ReportView } from './moderation';
 import type { FriendProfile, Presence, RoomInvite, SocialAck, SocialState } from './social';
@@ -16,7 +17,7 @@ import type { FriendProfile, Presence, RoomInvite, SocialAck, SocialState } from
 /** Vista de los juegos de la familia Impostor. */
 export type DeductionView = ImpostorPlayerView | TimePlayerView | DrawingPlayerView;
 /** Vista de los juegos de rondas con puntaje individual. */
-export type PartyView = RankingPlayerView;
+export type PartyView = RankingPlayerView | TruthsPlayerView;
 export type GameView = DeductionView | PartyView | MixPlayerView;
 
 // Client -> Server

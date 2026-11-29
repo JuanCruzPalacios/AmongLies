@@ -314,8 +314,65 @@ export const GAME_RANKING: GameDefinition = {
   ],
 };
 
+export const GAME_TRUTHS: GameDefinition = {
+  id: 'truths',
+  kind: 'party',
+  emoji: '🤥',
+  name: {
+    es: 'Dos verdades y una mentira',
+    en: 'Two Truths and a Lie',
+  },
+  description: {
+    es: 'Escribí tres frases sobre vos: dos verdaderas y una falsa. Los demás te interrogan y votan cuál es la mentira.',
+    en: 'Write three statements about yourself: two true and one false. The others question you and vote for the lie.',
+  },
+  minPlayers: 4,
+  maxPlayers: null,
+  supportedModes: ['chat', 'voice'],
+  availableLocales: ['es', 'en'],
+  usesWordLists: false,
+  mixOverrides: { presentersPerRound: 2 },
+  settingsSchema: [
+    { ...PARTY_ROUNDS, default: 1, max: 5 },
+    {
+      key: 'writeTimeSeconds',
+      label: { es: 'Tiempo para escribir (seg)', en: 'Time to write (sec)' },
+      type: 'number',
+      default: 90,
+      min: 30,
+      max: 180,
+    },
+    {
+      key: 'questionTimeSeconds',
+      label: { es: 'Tiempo de interrogatorio (seg)', en: 'Questioning time (sec)' },
+      type: 'number',
+      default: 45,
+      min: 0,
+      max: 120,
+      zeroLabel: { es: 'Sin interrogatorio', en: 'No questioning' },
+    },
+    {
+      key: 'voteTimeSeconds',
+      label: { es: 'Tiempo para votar (seg)', en: 'Time to vote (sec)' },
+      type: 'number',
+      default: 20,
+      min: 10,
+      max: 60,
+    },
+    {
+      key: 'presentersPerRound',
+      label: { es: 'Presentan por ronda', en: 'Presenters per round' },
+      type: 'number',
+      default: 0,
+      min: 0,
+      max: 10,
+      zeroLabel: { es: 'Todos', en: 'Everyone' },
+    },
+  ],
+};
+
 /** Los juegos que pueden salir en el modo aleatorio. */
-export const MIX_GAMES: GameDefinition[] = [GAME_IMPOSTOR, GAME_TIME, GAME_DRAWING, GAME_RANKING];
+export const MIX_GAMES: GameDefinition[] = [GAME_IMPOSTOR, GAME_TIME, GAME_DRAWING, GAME_RANKING, GAME_TRUTHS];
 
 /** Clave del ajuste del modo aleatorio que incluye (o no) un juego en el sorteo. */
 export const mixIncludeKey = (gameId: string) => `include_${gameId}`;

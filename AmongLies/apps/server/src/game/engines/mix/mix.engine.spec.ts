@@ -90,6 +90,17 @@ describe('MixEngine', () => {
     expect(current.settings.maxRoundsPerPartida).toBe(2);
   });
 
+  it('cada juego puede pisar sus ajustes para el modo aleatorio (Dos verdades: 2 presentan)', () => {
+    const { engine, view } = setup(3, ['truths']);
+    engine.start();
+    const current = view().current as {
+      totalRounds: number;
+      settings: { presentersPerRound: number };
+    };
+    expect(current.totalRounds).toBe(1);
+    expect(current.settings.presentersPerRound).toBe(2);
+  });
+
   it('al terminar un juego muestra su pantalla final, después el marcador y sigue con otro', () => {
     const { engine, view, callbacks } = setup(2, ['ranking']);
     engine.start();

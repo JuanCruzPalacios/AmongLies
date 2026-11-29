@@ -46,17 +46,20 @@ function player(name, code) {
 
   await page.getByText('Modo aleatorio', { exact: true }).click();
   await visible(page.getByText('Cantidad de juegos'));
-  check('el modo aleatorio muestra un interruptor por juego', (await page.locator('[role=switch]:not([aria-labelledby])').count()) === 4);
-  // 2 juegos (el mínimo) y sólo El Impostor y Ranking secreto: se apagan Tiempo y Dibujo.
+  check('el modo aleatorio muestra un interruptor por juego', (await page.locator('[role=switch]:not([aria-labelledby])').count()) >= 5);
+  // 2 juegos (el mínimo) y sólo El Impostor y Ranking secreto: se apagan los demás.
   await page.locator('input[type=range]').first().focus();
   await page.keyboard.press('Home');
   const switches = page.locator('[role=switch]:not([aria-labelledby])');
-  await switches.nth(1).click();
-  await sleep(300);
-  await switches.nth(2).click();
+  const count = await switches.count();
+  for (let i = 1; i < count; i++) {
+    if (i === 3) continue; // Ranking secreto
+    await switches.nth(i).click();
+    await sleep(300);
+  }
   await sleep(500);
   const settings = bots[0].room.gameSettings;
-  check('quedan 2 juegos con Impostor y Ranking en el sorteo', settings.games === 2 && settings.include_impostor && !settings.include_time && !settings.include_drawing && settings.include_ranking);
+  check('quedan 2 juegos con Impostor y Ranking en el sorteo', settings.games === 2 && settings.include_impostor && !settings.include_time && !settings.include_drawing && settings.include_ranking && !settings.include_truths);
   await page.screenshot({ path: out('lobby.png'), fullPage: true });
   await page.getByRole('button', { name: /Iniciar Juego/i }).click();
 
