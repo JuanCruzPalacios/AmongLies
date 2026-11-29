@@ -1,6 +1,6 @@
-import type { GameView } from "@amonglies/shared";
+import type { DeductionView } from "@amonglies/shared";
 
-type AnyRoundResult = GameView["results"][number];
+type AnyRoundResult = DeductionView["results"][number];
 
 /** Segundos con una décima: 12300 → "12,3 s". */
 export function formatSeconds(ms: number, locale: string): string {

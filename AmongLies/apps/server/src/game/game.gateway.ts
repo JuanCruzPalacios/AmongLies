@@ -142,9 +142,12 @@ export class GameGateway {
       onPhaseChange: (phase) =>
         this.server.to(roomCode).emit('game:phase-change', { phase }),
       onRoundStart: ({ partida, ronda }) => {
+        // Los juegos de rondas no tienen partidas (partida = 0).
         this.sendSystemMessage(
           roomCode,
-          `── Partida ${partida} · Ronda ${ronda} ──`,
+          partida > 0
+            ? `── Partida ${partida} · Ronda ${ronda} ──`
+            : `── Ronda ${ronda} ──`,
         );
       },
       onDraw: (event) => this.server.to(roomCode).emit('game:draw', event),

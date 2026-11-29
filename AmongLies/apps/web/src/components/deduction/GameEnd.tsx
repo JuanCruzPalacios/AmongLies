@@ -1,14 +1,14 @@
 "use client";
 
 import { motion } from "framer-motion";
-import type { GameView, Room } from "@amonglies/shared";
+import type { DeductionView, Room } from "@amonglies/shared";
 import { useTranslation } from "@/hooks/useTranslation";
 import { roundAnswer } from "./roundAnswer";
 import { Button } from "@/components/ui";
 import { ScoreBoard } from "./ScoreBoard";
 
 interface Props {
-  gameState: GameView;
+  gameState: DeductionView;
   room: Room;
   onBackToLobby: () => void;
 }

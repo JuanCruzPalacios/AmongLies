@@ -68,14 +68,27 @@ export default function ProfilePage() {
             <h3 className="font-display font-bold text-xs text-text-secondary uppercase tracking-widest mb-3 text-center">
               {t("profile.stats")} · {game.emoji} {game.name[locale]}
             </h3>
-            <dl className="grid grid-cols-2 gap-2">
-              <Stat label={t("profile.games_played")} value={s.games_played} />
-              <Stat label={t("profile.partidas_played")} value={s.partidas_played} />
-              <Stat label={t("profile.wins_impostor")} value={`${s.partidas_won_as_impostor}/${s.partidas_as_impostor}`} />
-              <Stat label={t("profile.wins_innocent")} value={`${s.partidas_won_as_innocent}/${s.partidas_as_innocent}`} />
-              <Stat label={t("profile.vote_accuracy")} value={percent(s.correct_votes, s.innocent_votes)} />
-              <Stat label={t("profile.total_points")} value={s.total_points} />
-            </dl>
+            {game.kind === "party" ? (
+              // Juegos de rondas: sin roles, sólo rondas y puntos.
+              <dl className="grid grid-cols-2 gap-2">
+                <Stat label={t("profile.games_played")} value={s.games_played} />
+                <Stat label={t("profile.rounds_played")} value={s.partidas_played} />
+                <Stat label={t("profile.total_points")} value={s.total_points} />
+                <Stat
+                  label={t("profile.avg_points")}
+                  value={s.partidas_played > 0 ? (s.total_points / s.partidas_played).toFixed(1) : "—"}
+                />
+              </dl>
+            ) : (
+              <dl className="grid grid-cols-2 gap-2">
+                <Stat label={t("profile.games_played")} value={s.games_played} />
+                <Stat label={t("profile.partidas_played")} value={s.partidas_played} />
+                <Stat label={t("profile.wins_impostor")} value={`${s.partidas_won_as_impostor}/${s.partidas_as_impostor}`} />
+                <Stat label={t("profile.wins_innocent")} value={`${s.partidas_won_as_innocent}/${s.partidas_as_innocent}`} />
+                <Stat label={t("profile.vote_accuracy")} value={percent(s.correct_votes, s.innocent_votes)} />
+                <Stat label={t("profile.total_points")} value={s.total_points} />
+              </dl>
+            )}
           </div>
         );
       })}

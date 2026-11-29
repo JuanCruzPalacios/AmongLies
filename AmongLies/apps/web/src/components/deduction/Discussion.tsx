@@ -2,12 +2,12 @@
 
 import { useState, useEffect, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import type { GameView, Room, GameAction } from "@amonglies/shared";
+import type { DeductionView, Room, GameAction } from "@amonglies/shared";
 import { useTranslation } from "@/hooks/useTranslation";
 import { Avatar } from "@/components/ui";
 
 interface Props {
-  gameState: GameView;
+  gameState: DeductionView;
   room: Room;
   sendAction: (action: GameAction) => void;
   myId: string;

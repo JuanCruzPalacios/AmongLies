@@ -1,9 +1,24 @@
 import type { Locale, CommunicationMode } from './common';
 
-export type GameId = 'impostor' | 'time' | 'drawing';
+export type GameId =
+  | 'impostor'
+  | 'time'
+  | 'drawing'
+  | 'ranking'
+  | 'truths'
+  | 'wave'
+  | 'forehead'
+  | 'mix';
+
+/**
+ * Familia del juego: `deduction` (impostores, discusión y votación), `party`
+ * (rondas con puntaje individual) o `mix` (modo aleatorio: una ronda de cada juego).
+ */
+export type GameKind = 'deduction' | 'party' | 'mix';
 
 export interface GameDefinition {
   id: GameId;
+  kind: GameKind;
   name: Record<Locale, string>;
   description: Record<Locale, string>;
   minPlayers: number;

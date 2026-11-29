@@ -2,13 +2,13 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { SKIP_VOTE, type GameView, type Room } from "@amonglies/shared";
+import { SKIP_VOTE, type DeductionView, type Room } from "@amonglies/shared";
 import { useTranslation } from "@/hooks/useTranslation";
 import { roundAnswer, roundAnswerLabelKey } from "./roundAnswer";
 import { Avatar } from "@/components/ui";
 
 interface Props {
-  gameState: GameView;
+  gameState: DeductionView;
   room: Room;
 }
 

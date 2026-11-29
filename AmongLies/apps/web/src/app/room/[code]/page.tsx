@@ -20,6 +20,7 @@ import { RoomSettingsCard } from "@/components/lobby/RoomSettingsCard";
 import { ImpostorGame } from "@/components/impostor/ImpostorGame";
 import { TimeGame } from "@/components/time/TimeGame";
 import { DrawingGame } from "@/components/drawing/DrawingGame";
+import { RankingGame } from "@/components/ranking/RankingGame";
 import { Button, Input, Avatar } from "@/components/ui";
 import { getSocket, connectSocket, whenSessionReady } from "@/lib/socket";
 import { CONNECT_TIMEOUT_MS, useServerKeepAlive, useWakeNotice } from "@/lib/keepAlive";
@@ -69,6 +70,10 @@ export default function RoomPage() {
       no_word_lists_selected: t("game.impostor.no_word_lists"),
       word_already_used: t("game.impostor.error.word_used"),
       word_is_secret: t("game.impostor.error.word_secret"),
+      word_invalid: t("party.error.word_invalid"),
+      word_has_number: t("party.error.word_has_number"),
+      word_not_allowed: t("party.error.word_not_allowed"),
+      invalid_order: t("party.error.invalid_order"),
       not_enough_ink: t("game.drawing.error.not_enough_ink"),
     };
     const handler = ({ message, code }: { message: string; code?: string }) => {
@@ -261,6 +266,11 @@ export default function RoomPage() {
             {t("connection.lost")}
           </div>
         )}
+        {gameError && (
+          <div role="alert" className="mx-4 mb-2 bg-danger/10 border border-danger/30 rounded-xl px-4 py-2 text-danger text-sm text-center">
+            {gameError}
+          </div>
+        )}
         <main className="flex-1 min-h-0 flex flex-col">
           {(() => {
             const common = {
@@ -277,8 +287,12 @@ export default function RoomPage() {
                 return <TimeGame gameState={gameState} {...common} />;
               case "drawing":
                 return <DrawingGame gameState={gameState} {...common} />;
-              default:
+              case "ranking":
+                return <RankingGame gameState={gameState} {...common} />;
+              case "impostor":
                 return <ImpostorGame gameState={gameState} {...common} />;
+              default:
+                return null;
             }
           })()}
         </main>

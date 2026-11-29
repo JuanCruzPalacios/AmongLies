@@ -1,4 +1,5 @@
 import type {
+  Locale,
   WordList,
   DrawEvent,
   GameAction,
@@ -47,6 +48,12 @@ export interface GameEngine {
   destroy(): void;
 }
 
+/** Datos de la sala que algunos juegos necesitan para arrancar. */
+export interface GameContext {
+  /** Idioma de la sala (los temas y las listas dependen de él). */
+  locale: Locale;
+}
+
 export interface GameRegistration {
   /** Error de inicio (p. ej. demasiados impostores) o null si se puede empezar. */
   /** `wordLists`: las listas elegidas ya resueltas (del juego o del workshop). */
@@ -60,6 +67,7 @@ export interface GameRegistration {
     settings: GameSettingsValues,
     callbacks: EngineCallbacks,
     wordLists?: WordList[],
+    context?: GameContext,
   ): GameEngine;
 }
 

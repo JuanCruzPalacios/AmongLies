@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import type { GameView, Room, GameAction } from "@amonglies/shared";
+import type { DeductionView, Room, GameAction } from "@amonglies/shared";
 import { ScoreBoard } from "./ScoreBoard";
 import { roundAnswer } from "./roundAnswer";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -11,7 +11,7 @@ import { Avatar } from "@/components/ui";
 const PARTIDA_END_SECONDS = 15;
 
 interface Props {
-  gameState: GameView;
+  gameState: DeductionView;
   room: Room;
   sendAction: (action: GameAction) => void;
   myId: string;
