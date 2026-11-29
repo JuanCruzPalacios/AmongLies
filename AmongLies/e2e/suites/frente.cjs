@@ -43,6 +43,7 @@ async function play(browser, mode) {
   }
   await page.getByRole('button', { name: /Iniciar Juego/i }).click();
   check(`[${mode}] empieza el primer turno`, await visible(page.getByText(/Turno 1 de 4/), 15000));
+  await waitFor(() => bots.every((b) => b.view && b.view.gameId), 15000);
 
   let asGuesser = false;
   let answered = false;

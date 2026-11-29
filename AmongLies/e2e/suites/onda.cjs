@@ -35,6 +35,7 @@ function player(name, code) {
   await page.getByRole('button', { name: /Iniciar Juego/i }).click();
 
   check('empieza el primer turno', await visible(page.getByText(/Turno 1 de 4/), 15000));
+  await waitFor(() => bots.every((b) => b.view && b.view.gameId), 15000);
 
   let sawPsychic = false;
   let sawGuess = false;
