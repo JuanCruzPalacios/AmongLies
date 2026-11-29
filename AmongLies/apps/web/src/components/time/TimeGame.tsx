@@ -11,7 +11,8 @@ interface Props {
   sendAction: (action: GameAction) => void;
   room: Room;
   myId: string;
-  onBackToLobby: () => void;
+  /** Sin esto no se muestra "Volver al lobby" (p. ej. dentro del modo aleatorio). */
+  onBackToLobby?: () => void;
 }
 
 /** Impostor por tiempo: revelación del rol y turnos con el reloj oculto. */

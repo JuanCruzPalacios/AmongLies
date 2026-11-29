@@ -12,7 +12,8 @@ interface Props {
   sendAction: (action: GameAction) => void;
   room: Room;
   myId: string;
-  onBackToLobby: () => void;
+  /** Sin esto no se muestra "Volver al lobby" (p. ej. dentro del modo aleatorio). */
+  onBackToLobby?: () => void;
 }
 
 /** Impostor dibujo: una palabra y un lienzo por partida, de a poquito entre todos. */

@@ -4,6 +4,7 @@ import { IMPOSTOR_REGISTRATION } from './engines/impostor/impostor.engine.js';
 import { TIME_REGISTRATION } from './engines/time/time.engine.js';
 import { DRAWING_REGISTRATION } from './engines/drawing/drawing.engine.js';
 import { RANKING_REGISTRATION } from './engines/ranking/ranking.engine.js';
+import { createMixRegistration } from './engines/mix/mix.engine.js';
 
 /** Para agregar un juego: definirlo en @amonglies/shared y registrarlo acá. */
 const GAME_REGISTRY: Partial<Record<GameId, GameRegistration>> = {
@@ -11,6 +12,7 @@ const GAME_REGISTRY: Partial<Record<GameId, GameRegistration>> = {
   time: TIME_REGISTRATION,
   drawing: DRAWING_REGISTRATION,
   ranking: RANKING_REGISTRATION,
+  mix: createMixRegistration((id) => getGameRegistration(id)),
 };
 
 export function getGameRegistration(

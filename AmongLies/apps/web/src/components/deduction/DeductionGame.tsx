@@ -19,7 +19,8 @@ interface Props {
   sendAction: (action: GameAction) => void;
   room: Room;
   myId: string;
-  onBackToLobby: () => void;
+  /** Sin esto no se muestra "Volver al lobby" (p. ej. dentro del modo aleatorio). */
+  onBackToLobby?: () => void;
   /** Pantalla de las fases propias del juego (revelación, turnos…). */
   renderActivity: (phase: string) => ReactNode;
   /** Resumen de la ronda que se muestra en la discusión (pistas, tiempos…). */

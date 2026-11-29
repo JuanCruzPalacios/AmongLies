@@ -271,11 +271,17 @@ export class GameGateway {
   private saveStats(roomCode: string, gameId: GameId): void {
     const engine = this.gameService.getEngine(roomCode);
     if (!engine) return;
-    const entries = engine.getPlayerStats().flatMap((stats) => {
-      const userId = this.playerService.getUserIdByPlayerId(stats.playerId);
-      return userId ? [{ ...stats, userId }] : [];
-    });
-    void this.statsService.record(gameId, entries);
+    // El modo aleatorio guarda cada juego jugado en su propio juego.
+    const byGame = engine.getStatsByGame?.() ?? [
+      { gameId, stats: engine.getPlayerStats() },
+    ];
+    for (const entry of byGame) {
+      const entries = entry.stats.flatMap((stats) => {
+        const userId = this.playerService.getUserIdByPlayerId(stats.playerId);
+        return userId ? [{ ...stats, userId }] : [];
+      });
+      void this.statsService.record(entry.gameId, entries);
+    }
   }
 
   private getAdminRoom(client: Socket): Room | undefined {
