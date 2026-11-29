@@ -419,8 +419,66 @@ export const GAME_WAVE: GameDefinition = {
   ],
 };
 
+export const GAME_FOREHEAD: GameDefinition = {
+  id: 'forehead',
+  kind: 'party',
+  emoji: '🤔',
+  name: {
+    es: 'En la frente',
+    en: 'On your forehead',
+  },
+  description: {
+    es: 'Todos ven tu carta menos vos. Hacé preguntas de sí o no y adiviná qué sos. En el modo edad, adiviná tu edad.',
+    en: 'Everyone sees your card except you. Ask yes/no questions and guess what you are. In age mode, guess your age.',
+  },
+  minPlayers: 3,
+  maxPlayers: null,
+  supportedModes: ['chat', 'voice'],
+  availableLocales: ['es', 'en'],
+  usesWordLists: false,
+  mixOverrides: { guessersPerRound: 2, questions: 5 },
+  settingsSchema: [
+    { ...PARTY_ROUNDS, default: 1, max: 5 },
+    {
+      key: 'mode',
+      label: { es: 'Qué se adivina', en: 'What you guess' },
+      type: 'select',
+      default: 'word',
+      options: [
+        { value: 'word', label: { es: 'Una palabra', en: 'A word' } },
+        { value: 'age', label: { es: 'Una edad', en: 'An age' } },
+      ],
+    },
+    {
+      key: 'questions',
+      label: { es: 'Preguntas por turno', en: 'Questions per turn' },
+      type: 'number',
+      default: 8,
+      min: 3,
+      max: 20,
+    },
+    {
+      key: 'askTimeSeconds',
+      label: { es: 'Tiempo para preguntar (seg)', en: 'Time to ask (sec)' },
+      type: 'number',
+      default: 40,
+      min: 15,
+      max: 120,
+    },
+    {
+      key: 'guessersPerRound',
+      label: { es: 'Jugadores con carta por ronda', en: 'Players with a card per round' },
+      type: 'number',
+      default: 0,
+      min: 0,
+      max: 10,
+      zeroLabel: { es: 'Todos', en: 'Everyone' },
+    },
+  ],
+};
+
 /** Los juegos que pueden salir en el modo aleatorio. */
-export const MIX_GAMES: GameDefinition[] = [GAME_IMPOSTOR, GAME_TIME, GAME_DRAWING, GAME_RANKING, GAME_TRUTHS, GAME_WAVE];
+export const MIX_GAMES: GameDefinition[] = [GAME_IMPOSTOR, GAME_TIME, GAME_DRAWING, GAME_RANKING, GAME_TRUTHS, GAME_WAVE, GAME_FOREHEAD];
 
 /** Clave del ajuste del modo aleatorio que incluye (o no) un juego en el sorteo. */
 export const mixIncludeKey = (gameId: string) => `include_${gameId}`;

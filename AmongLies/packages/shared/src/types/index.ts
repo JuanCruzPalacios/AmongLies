@@ -11,6 +11,7 @@ export * from './party';
 export * from './ranking';
 export * from './truths';
 export * from './wave';
+export * from './forehead';
 export * from './mix';
 export * from './social';
 export * from './workshop';
