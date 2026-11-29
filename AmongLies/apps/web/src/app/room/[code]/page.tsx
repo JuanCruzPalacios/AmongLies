@@ -72,6 +72,7 @@ export default function RoomPage() {
       word_not_allowed: t("party.error.word_not_allowed"),
       invalid_order: t("party.error.invalid_order"),
       no_games_selected: t("mix.error.no_games"),
+      statements_invalid: t("truths.error.invalid"),
       not_enough_ink: t("game.drawing.error.not_enough_ink"),
     };
     const handler = ({ message, code }: { message: string; code?: string }) => {

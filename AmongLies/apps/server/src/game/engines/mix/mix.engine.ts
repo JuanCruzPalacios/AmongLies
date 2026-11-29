@@ -46,9 +46,10 @@ function quickSettings(
       partidas: 1,
       maxRoundsPerPartida: 2,
       discussionTimeSeconds: 60,
+      ...def.mixOverrides,
     };
   }
-  return { ...settings, rounds: 1 };
+  return { ...settings, rounds: 1, ...def.mixOverrides };
 }
 
 /** Los juegos elegidos para el sorteo que tienen motor. */
