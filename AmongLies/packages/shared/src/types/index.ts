@@ -10,6 +10,7 @@ export * from './drawing';
 export * from './party';
 export * from './ranking';
 export * from './truths';
+export * from './wave';
 export * from './mix';
 export * from './social';
 export * from './workshop';
