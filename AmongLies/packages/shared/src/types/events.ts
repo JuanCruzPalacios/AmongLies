@@ -7,6 +7,7 @@ import type { ImpostorPlayerView } from './impostor';
 import type { TimePlayerView } from './time';
 import type { DrawEvent, DrawingPlayerView } from './drawing';
 import type { RankingPlayerView } from './ranking';
+import type { MixPlayerView } from './mix';
 import type { WorkshopAck, WorkshopDraft } from './workshop';
 import type { AdminUserView, ModerationAck, ReportInput, ReportStatus, ReportView } from './moderation';
 import type { FriendProfile, Presence, RoomInvite, SocialAck, SocialState } from './social';
@@ -16,7 +17,7 @@ import type { FriendProfile, Presence, RoomInvite, SocialAck, SocialState } from
 export type DeductionView = ImpostorPlayerView | TimePlayerView | DrawingPlayerView;
 /** Vista de los juegos de rondas con puntaje individual. */
 export type PartyView = RankingPlayerView;
-export type GameView = DeductionView | PartyView;
+export type GameView = DeductionView | PartyView | MixPlayerView;
 
 // Client -> Server
 export interface ClientEvents {

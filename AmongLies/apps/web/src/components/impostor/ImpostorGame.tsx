@@ -13,7 +13,8 @@ interface Props {
   sendAction: (action: GameAction) => void;
   room: Room;
   myId: string;
-  onBackToLobby: () => void;
+  /** Sin esto no se muestra "Volver al lobby" (p. ej. dentro del modo aleatorio). */
+  onBackToLobby?: () => void;
 }
 
 /** El Impostor clásico: revelación de la palabra y turnos de pistas. */

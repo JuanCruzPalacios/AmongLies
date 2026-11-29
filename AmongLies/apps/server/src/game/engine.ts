@@ -1,4 +1,5 @@
 import type {
+  GameId,
   Locale,
   WordList,
   DrawEvent,
@@ -45,7 +46,14 @@ export interface GameEngine {
   removePlayer(playerId: string): void;
   /** Estadísticas de los jugadores al terminar el juego (para guardarlas en sus cuentas). */
   getPlayerStats(): PlayerGameStats[];
+  /** Si un motor juega varios juegos (modo aleatorio), las estadísticas de cada uno. */
+  getStatsByGame?(): GameStatsEntry[];
   destroy(): void;
+}
+
+export interface GameStatsEntry {
+  gameId: GameId;
+  stats: PlayerGameStats[];
 }
 
 /** Datos de la sala que algunos juegos necesitan para arrancar. */

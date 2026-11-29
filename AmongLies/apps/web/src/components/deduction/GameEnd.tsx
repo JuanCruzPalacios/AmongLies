@@ -10,7 +10,8 @@ import { ScoreBoard } from "./ScoreBoard";
 interface Props {
   gameState: DeductionView;
   room: Room;
-  onBackToLobby: () => void;
+  /** Sin esto no se muestra "Volver al lobby" (p. ej. dentro del modo aleatorio). */
+  onBackToLobby?: () => void;
 }
 
 export function GameEnd({ gameState, room, onBackToLobby }: Props) {
@@ -128,9 +129,11 @@ export function GameEnd({ gameState, room, onBackToLobby }: Props) {
 
       <ScoreBoard room={room} scores={gameState.scores} podium />
 
+{onBackToLobby && (
       <Button size="lg" className="w-full" onClick={onBackToLobby}>
         {t("game.impostor.back_to_lobby")}
       </Button>
+      )}
     </motion.div>
   );
 }

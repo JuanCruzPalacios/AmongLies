@@ -314,7 +314,50 @@ export const GAME_RANKING: GameDefinition = {
   ],
 };
 
-export const ALL_GAMES: GameDefinition[] = [GAME_IMPOSTOR, GAME_TIME, GAME_DRAWING, GAME_RANKING];
+/** Los juegos que pueden salir en el modo aleatorio. */
+export const MIX_GAMES: GameDefinition[] = [GAME_IMPOSTOR, GAME_TIME, GAME_DRAWING, GAME_RANKING];
+
+/** Clave del ajuste del modo aleatorio que incluye (o no) un juego en el sorteo. */
+export const mixIncludeKey = (gameId: string) => `include_${gameId}`;
+
+export const GAME_MIX: GameDefinition = {
+  id: 'mix',
+  kind: 'mix',
+  emoji: '🎲',
+  name: {
+    es: 'Modo aleatorio',
+    en: 'Random mode',
+  },
+  description: {
+    es: 'Un juego distinto en cada ronda, sorteado entre los que elijas. Los puntos se suman en un marcador general.',
+    en: 'A different game every round, drawn from the ones you choose. Points add up on one scoreboard.',
+  },
+  minPlayers: 4,
+  maxPlayers: null,
+  supportedModes: ['chat', 'voice'],
+  availableLocales: ['es', 'en'],
+  usesWordLists: false,
+  settingsSchema: [
+    {
+      key: 'games',
+      label: { es: 'Cantidad de juegos', en: 'Number of games' },
+      type: 'number',
+      default: 5,
+      min: 2,
+      max: 15,
+    },
+    ...MIX_GAMES.map(
+      (game): GameSettingSchema => ({
+        key: mixIncludeKey(game.id),
+        label: { es: `${game.emoji} ${game.name.es}`, en: `${game.emoji} ${game.name.en}` },
+        type: 'boolean',
+        default: true,
+      }),
+    ),
+  ],
+};
+
+export const ALL_GAMES: GameDefinition[] = [...MIX_GAMES, GAME_MIX];
 
 export function getGameDefinition(id: string): GameDefinition | undefined {
   return ALL_GAMES.find((game) => game.id === id);

@@ -12,7 +12,8 @@ interface Props {
   sendAction: (action: GameAction) => void;
   room: Room;
   myId: string;
-  onBackToLobby: () => void;
+  /** Sin esto no se muestra "Volver al lobby" (p. ej. dentro del modo aleatorio). */
+  onBackToLobby?: () => void;
 }
 
 /** Ranking secreto: escribir una palabra para tu número y ordenar las de todos. */

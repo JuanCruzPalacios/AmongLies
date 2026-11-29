@@ -17,7 +17,8 @@ interface Props {
   sendAction: (action: GameAction) => void;
   room: Room;
   myId: string;
-  onBackToLobby: () => void;
+  /** Sin esto no se muestra "Volver al lobby" (p. ej. dentro del modo aleatorio). */
+  onBackToLobby?: () => void;
   /** Pantalla de las fases propias del juego. */
   renderPhase: (phase: string) => ReactNode;
   /** Resultado de la ronda (se muestra arriba de los puntos). */
@@ -157,7 +158,8 @@ function PartyGameEnd({
 }: {
   gameState: PartyView;
   room: Room;
-  onBackToLobby: () => void;
+  /** Sin esto no se muestra "Volver al lobby" (p. ej. dentro del modo aleatorio). */
+  onBackToLobby?: () => void;
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -176,9 +178,11 @@ function PartyGameEnd({
       </div>
       {children}
       <ScoreBoard room={room} scores={gameState.scores} podium />
-      <Button size="lg" className="w-full" onClick={onBackToLobby}>
-        {t("game.impostor.back_to_lobby")}
-      </Button>
+      {onBackToLobby && (
+        <Button size="lg" className="w-full" onClick={onBackToLobby}>
+          {t("game.impostor.back_to_lobby")}
+        </Button>
+      )}
     </motion.div>
   );
 }
