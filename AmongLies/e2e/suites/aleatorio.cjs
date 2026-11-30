@@ -44,23 +44,52 @@ function player(name, code) {
   const bots = ['Sofi', 'Lucas', 'Vale'].map((n) => player(n, code));
   await waitFor(() => bots.every((b) => b.id));
 
-  await page.getByText('Modo aleatorio', { exact: true }).click();
+  // El modo aleatorio va primero y destacado, antes que los juegos sueltos.
+  const mixCard = page.getByTestId('mix-card');
+  check('el modo aleatorio aparece destacado arriba de los demás juegos', await visible(mixCard) && (await mixCard.boundingBox()).y < (await page.getByText('El Impostor', { exact: true }).first().boundingBox()).y);
+  check('con el distintivo "Todos los juegos"', await mixCard.getByText('Todos los juegos').isVisible());
+  await mixCard.click();
   await visible(page.getByText('Cantidad de juegos'));
-  check('el modo aleatorio muestra un interruptor por juego', (await page.locator('[role=switch]:not([aria-labelledby])').count()) >= 5);
+  check('muestra el ajuste inteligente para 4 jugadores', await visible(page.getByText('Ajuste inteligente para 4 jugadores')));
+  check('con 4 jugadores el Impostor va con 1 impostor y hasta 2 rondas', await visible(page.getByText(/1 impostor · hasta 2 rondas/).first()));
+
+  // Entran 6 más: el ajuste se recalcula solo (10 jugadores → 2 impostores).
+  const extra = ['Ana', 'Beto', 'Caro', 'Dani', 'Eze', 'Fede'].map((n) => bot(n, code));
+  await waitFor(() => extra.every((b) => b.id));
+  check('con 10 jugadores pasa a 2 impostores y hasta 3 rondas', await visible(page.getByText(/2 impostores · hasta 3 rondas/).first(), 8000));
+  check('y Dos verdades pasa a 3 presentaciones', await visible(page.getByText(/presentan 3/), 5000));
+  await sleep(600);
+  await page.screenshot({ path: out('lobby-10.png'), fullPage: true });
+  extra.forEach((b) => b.s.emit('room:leave'));
+  check('cuando se van vuelve solo a 1 impostor', await visible(page.getByText(/1 impostor · hasta 2 rondas/).first(), 8000));
+  extra.forEach((b) => b.s.close());
+
   // 2 juegos (el mínimo) y sólo El Impostor y Ranking secreto: se apagan los demás.
-  await page.locator('input[type=range]').first().focus();
+  await page.getByLabel('Cantidad de juegos').focus();
   await page.keyboard.press('Home');
-  const switches = page.locator('[role=switch]:not([aria-labelledby])');
-  const count = await switches.count();
-  for (let i = 1; i < count; i++) {
-    if (i === 3) continue; // Ranking secreto
-    await switches.nth(i).click();
+  for (const name of [/Impostor por tiempo/, /Impostor dibujo/, /Dos verdades/, /Onda/, /En la frente/]) {
+    await page.getByRole('switch', { name }).click();
     await sleep(300);
   }
+
+  // Ajuste manual de un juego: 5 minutos de discusión en El Impostor.
+  await page.getByRole('button', { name: 'Ajustar El Impostor' }).click();
+  const discussion = page.getByLabel('El Impostor: Tiempo de discusión (seg)');
+  await discussion.focus();
+  await page.keyboard.press('End');
+  check('al cambiar un ajuste el juego queda "Personalizado"', await visible(page.getByText('Personalizado (1)')));
   await sleep(500);
-  const settings = bots[0].room.gameSettings;
-  check('quedan 2 juegos con Impostor y Ranking en el sorteo', settings.games === 2 && settings.include_impostor && !settings.include_time && !settings.include_drawing && settings.include_ranking && !settings.include_truths);
   await page.screenshot({ path: out('lobby.png'), fullPage: true });
+  // Y se puede volver a automático, ajuste por ajuste.
+  await page.getByRole('button', { name: 'Volver a automático' }).click();
+  check('"Volver a automático" borra el ajuste manual', await waitFor(() => !('impostor.discussionTimeSeconds' in bots[0].room.gameSettings), 5000));
+  await page.getByText('Personalizado (1)').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
+  await discussion.focus();
+  await page.keyboard.press('End');
+  await waitFor(() => bots[0].room.gameSettings['impostor.discussionTimeSeconds'] === 300, 5000);
+  const settings = bots[0].room.gameSettings;
+  check('quedan 2 juegos con Impostor y Ranking en el sorteo', settings.games === 2 && settings.include_impostor && !settings.include_time && !settings.include_drawing && settings.include_ranking && !settings.include_truths && !settings.include_wave && !settings.include_forehead);
+  check('el ajuste manual queda guardado en la sala', settings['impostor.discussionTimeSeconds'] === 300);
   await page.getByRole('button', { name: /Iniciar Juego/i }).click();
 
   check('aparece el cartel del modo aleatorio con el juego 1', await visible(page.getByText(/Modo aleatorio · Juego 1\/2/), 15000));
@@ -71,11 +100,13 @@ function player(name, code) {
   let clue = 0;
   let wroteFor = 0;
   const seenGames = new Set();
+  let impostorDiscussion = null;
   let sawIntermission = false;
   const deadline = Date.now() + 5 * 60_000;
   while (Date.now() < deadline) {
     const mix = bots[0].view;
     if (mix?.currentGameId) seenGames.add(mix.currentGameId);
+    if (mix?.current?.gameId === 'impostor') impostorDiscussion = mix.current.settings.discussionTimeSeconds;
     if (mix?.phase === 'intermission' && !sawIntermission) {
       sawIntermission = true;
       await sleep(800);
@@ -107,6 +138,7 @@ function player(name, code) {
 
   const final = bots[0].view;
   check('pasó por el marcador entre juegos', sawIntermission);
+  check('El Impostor se jugó con el ajuste manual (300 s de discusión)', impostorDiscussion === 300);
   check('se jugaron los dos juegos del sorteo, sin repetir', seenGames.has('impostor') && seenGames.has('ranking'));
   check('termina el modo aleatorio', final?.phase === 'game-end' && final.gameNumber === 2);
   check('el marcador general suma los puntos de los dos juegos', Object.keys(final?.scores ?? {}).length === 4);

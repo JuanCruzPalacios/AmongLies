@@ -1,12 +1,7 @@
 import type { PartidaEndReason } from '@amonglies/shared';
 
-/**
- * Máximo de impostores para que la partida no empiece ya ganada:
- * tiene que haber más inocentes que impostores.
- */
-export function maxImpostorsFor(playerCount: number): number {
-  return Math.max(0, Math.floor((playerCount - 1) / 2));
-}
+// El máximo de impostores está en shared: lo usan también el lobby y el modo aleatorio.
+export { maxImpostorsFor } from '@amonglies/shared';
 
 export interface PartidaStatus {
   activeImpostors: number;

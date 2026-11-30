@@ -13,6 +13,7 @@ import {
   MIX_GAMES,
   getWordListsForGame,
   mixIncludeKey,
+  resolveMixGameSettings,
 } from '@amonglies/shared';
 import type {
   ActionContext,
@@ -34,22 +35,19 @@ export const INTERMISSION_SECONDS = 15;
 
 const PHASE_TIMER = 'phase';
 
-/** Ajustes de "ronda corta" de cada familia para el modo aleatorio. */
-function quickSettings(
+/**
+ * Ajustes de "ronda corta" de un juego: los automáticos para la cantidad de
+ * jugadores que hay ahora (más los manuales del admin) y las listas de palabras.
+ */
+function settingsFor(
   def: GameDefinition,
+  mix: GameSettingsValues,
+  players: number,
   locale: Locale,
 ): GameSettingsValues {
-  const settings = getDefaultGameSettings(def, locale);
-  if (def.kind === 'deduction') {
-    return {
-      ...settings,
-      partidas: 1,
-      maxRoundsPerPartida: 2,
-      discussionTimeSeconds: 60,
-      ...def.mixOverrides,
-    };
-  }
-  return { ...settings, rounds: 1, ...def.mixOverrides };
+  const { selectedWordLists } = getDefaultGameSettings(def, locale);
+  const settings = resolveMixGameSettings(def, mix, players);
+  return def.usesWordLists ? { ...settings, selectedWordLists } : settings;
 }
 
 /** Los juegos elegidos para el sorteo que tienen motor. */
@@ -195,13 +193,23 @@ export class MixEngine implements GameEngine {
   private nextGame(): void {
     this.current?.destroy();
     this.gameNumber++;
+    // Sólo los que se pueden jugar con los que quedan, y sin repetir el anterior.
+    const playable = this.pool.filter(
+      (g) => g.minPlayers <= this.players.length,
+    );
+    const options = playable.length > 0 ? playable : this.pool;
     const candidates =
-      this.pool.length > 1
-        ? this.pool.filter((g) => g.id !== this.currentId)
-        : this.pool;
+      options.length > 1
+        ? options.filter((g) => g.id !== this.currentId)
+        : options;
     const def = candidates[Math.floor(Math.random() * candidates.length)];
     const registration = this.getRegistration(def.id)!;
-    const settings = quickSettings(def, this.context.locale);
+    const settings = settingsFor(
+      def,
+      this.settings,
+      this.players.length,
+      this.context.locale,
+    );
     const wordLists = getWordListsForGame(def, this.context.locale);
 
     this.currentId = def.id;

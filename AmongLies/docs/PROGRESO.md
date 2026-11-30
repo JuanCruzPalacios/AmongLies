@@ -327,9 +327,23 @@ juego, mergeada con `--no-ff`). Ideas y reglas de partida en la rama `ideas/jueg
   sin repetir el anterior, con ajustes rápidos (deducción: 1 partida de hasta 2 rondas; fiesta:
   1 ronda, y cada juego puede achicarse con `mixOverrides`, p. ej. 2 psíquicos en Onda).
   Muestra el final de cada juego 8 s y un intermedio con el marcador general.
+- **Modo aleatorio, segunda versión** (pedido de Juan): va primero en el lobby, con borde de
+  color y el distintivo "Todos los juegos"; con él elegido, los juegos sueltos se muestran
+  compactos. **Ajuste inteligente** (`packages/shared/src/mix/auto.ts`): los ajustes de cada
+  juego se calculan según cuántos jugadores hay — impostores `recommendedImpostors` (4–6 → 1,
+  7–10 → 2, 11–14 → 3, 15+ → 4, siempre menos que los inocentes), tope de rondas = impostores + 1,
+  discusión 40 + 6·n s y votación 15 + 2·n s (con topes), en el Dibujo dos pasadas con ≤5
+  jugadores, en Ranking 40 + 8·n s para ordenar, y 3 turnos en vez de 2 en Dos verdades, Onda y
+  En la frente desde 8 jugadores. Se recalcula en cada juego con los que quedan (si se va
+  alguien a mitad del modo aleatorio, el siguiente juego ya se adapta). **Ajuste manual por
+  juego:** cada ajuste se puede cambiar y se guarda como `<juego>.<ajuste>` en los ajustes del
+  modo aleatorio; el servidor lo valida con el schema de ese juego, `null` vuelve a automático y
+  `partidas`/`rounds` quedan fijos en 1. En el lobby cada juego muestra un resumen ("2
+  impostores · hasta 3 rondas · 100 s de discusión"), "Auto" o "Personalizado (n)" y un editor.
+  Los impostores nunca pasan el máximo para los jugadores que hay. Sin cambios en la base.
 - Se arregló de paso un bug viejo: los errores de las acciones del juego no se mostraban en
   la pantalla de juego (ahora aparece el aviso).
-- **Probado:** 363 tests unitarios; suites nuevas `ranking`, `verdades`, `onda`, `frente`
+- **Probado:** 381 tests unitarios; suites nuevas `ranking`, `verdades`, `onda`, `frente`
   (modo palabra y modo edad) y `aleatorio`, más la regresión de las suites de invitados.
 
 ## Pendientes de Juan (no los puede hacer Claude)

@@ -5,7 +5,11 @@ import type {
   Locale,
 } from '@amonglies/shared';
 import type { WordList } from '@amonglies/shared';
-import { getWordListById, getWordListsForGame } from '@amonglies/shared';
+import {
+  getWordListById,
+  getWordListsForGame,
+  parseMixOverrideKey,
+} from '@amonglies/shared';
 
 /** Las listas de palabras se guardan aparte del settingsSchema porque dependen del idioma. */
 export const WORD_LISTS_KEY = 'selectedWordLists';
@@ -49,6 +53,8 @@ export function sanitizeGameSettings(
     if (value !== undefined) next[schema.key] = value;
   }
 
+  if (def.kind === 'mix') sanitizeMixOverrides(raw, next);
+
   if (def.usesWordLists && WORD_LISTS_KEY in raw) {
     const lists = sanitizeWordLists(
       raw[WORD_LISTS_KEY],
@@ -60,6 +66,29 @@ export function sanitizeGameSettings(
   }
 
   return next;
+}
+
+/**
+ * Ajustes manuales de cada juego dentro del modo aleatorio (`impostor.impostorCount`).
+ * Se validan con el schema de ese juego; `null` vuelve al ajuste automático.
+ */
+function sanitizeMixOverrides(
+  raw: Record<string, unknown>,
+  next: GameSettingsValues,
+): void {
+  for (const [key, value] of Object.entries(raw)) {
+    const parsed = parseMixOverrideKey(key);
+    if (!parsed) continue;
+    if (value === null) {
+      delete next[key];
+      continue;
+    }
+    const schema = parsed.game.settingsSchema.find(
+      (s) => s.key === parsed.key,
+    )!;
+    const clean = sanitizeValue(schema, value);
+    if (clean !== undefined) next[key] = clean;
+  }
 }
 
 function sanitizeValue(schema: GameSettingSchema, value: unknown): unknown {

@@ -1,6 +1,7 @@
 import {
   GAME_DRAWING,
   GAME_IMPOSTOR,
+  GAME_MIX,
   getWordListsByLocale,
 } from '@amonglies/shared';
 import {
@@ -167,5 +168,72 @@ describe('listas del workshop en una sala', () => {
     );
     expect(lists.map((l) => l.id)).toEqual(['es-animales', 'mi-lista']);
     expect(resolveWordLists('es-animales', [])).toEqual([]);
+  });
+});
+
+describe('sanitizeGameSettings en el modo aleatorio', () => {
+  const current = getDefaultGameSettings(GAME_MIX, 'es');
+
+  it('acepta ajustes manuales de cada juego, validados con el schema de ese juego', () => {
+    const next = sanitizeGameSettings(
+      GAME_MIX,
+      {
+        'impostor.impostorCount': 9,
+        'drawing.colorMode': 'per-player',
+        'forehead.mode': 'age',
+      },
+      current,
+      'es',
+    );
+    expect(next['impostor.impostorCount']).toBe(5);
+    expect(next['drawing.colorMode']).toBe('per-player');
+    expect(next['forehead.mode']).toBe('age');
+  });
+
+  it('descarta juegos o ajustes que no existen, valores inválidos y los fijos del modo', () => {
+    const next = sanitizeGameSettings(
+      GAME_MIX,
+      {
+        'pacman.speed': 3,
+        'impostor.speed': 3,
+        'impostor.partidas': 5,
+        'ranking.rounds': 4,
+        'forehead.mode': 'colores',
+        'wave.guessTimeSeconds': 'mucho',
+        '.impostorCount': 2,
+      },
+      current,
+      'es',
+    );
+    expect(next).toEqual(current);
+  });
+
+  it('null vuelve al ajuste automático', () => {
+    const withOverride = sanitizeGameSettings(
+      GAME_MIX,
+      { 'wave.guessTimeSeconds': 60 },
+      current,
+      'es',
+    );
+    expect(withOverride['wave.guessTimeSeconds']).toBe(60);
+    const back = sanitizeGameSettings(
+      GAME_MIX,
+      { 'wave.guessTimeSeconds': null },
+      withOverride,
+      'es',
+    );
+    expect('wave.guessTimeSeconds' in back).toBe(false);
+  });
+
+  it('en los demás juegos esas claves se ignoran', () => {
+    const impostor = getDefaultGameSettings(GAME_IMPOSTOR, 'es');
+    expect(
+      sanitizeGameSettings(
+        GAME_IMPOSTOR,
+        { 'impostor.impostorCount': 2 },
+        impostor,
+        'es',
+      ),
+    ).toEqual(impostor);
   });
 });

@@ -331,7 +331,6 @@ export const GAME_TRUTHS: GameDefinition = {
   supportedModes: ['chat', 'voice'],
   availableLocales: ['es', 'en'],
   usesWordLists: false,
-  mixOverrides: { presentersPerRound: 2 },
   settingsSchema: [
     { ...PARTY_ROUNDS, default: 1, max: 5 },
     {
@@ -388,7 +387,6 @@ export const GAME_WAVE: GameDefinition = {
   supportedModes: ['chat', 'voice'],
   availableLocales: ['es', 'en'],
   usesWordLists: false,
-  mixOverrides: { psychicsPerRound: 2 },
   settingsSchema: [
     { ...PARTY_ROUNDS, default: 1, max: 5 },
     {
@@ -436,7 +434,6 @@ export const GAME_FOREHEAD: GameDefinition = {
   supportedModes: ['chat', 'voice'],
   availableLocales: ['es', 'en'],
   usesWordLists: false,
-  mixOverrides: { guessersPerRound: 2, questions: 5 },
   settingsSchema: [
     { ...PARTY_ROUNDS, default: 1, max: 5 },
     {
@@ -520,7 +517,8 @@ export const GAME_MIX: GameDefinition = {
   ],
 };
 
-export const ALL_GAMES: GameDefinition[] = [...MIX_GAMES, GAME_MIX];
+// El modo aleatorio va primero en todas las listas: reúne a los demás.
+export const ALL_GAMES: GameDefinition[] = [GAME_MIX, ...MIX_GAMES];
 
 export function getGameDefinition(id: string): GameDefinition | undefined {
   return ALL_GAMES.find((game) => game.id === id);
