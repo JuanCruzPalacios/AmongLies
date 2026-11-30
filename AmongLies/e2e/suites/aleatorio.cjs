@@ -93,6 +93,7 @@ function player(name, code) {
   await page.getByRole('button', { name: /Iniciar Juego/i }).click();
 
   check('aparece el cartel del modo aleatorio con el juego 1', await visible(page.getByText(/Modo aleatorio · Juego 1\/2/), 15000));
+  await waitFor(() => bots.every((b) => b.view && b.view.gameId), 15000);
   const first = bots[0].view?.currentGameId;
   log('primer juego:', first);
 
