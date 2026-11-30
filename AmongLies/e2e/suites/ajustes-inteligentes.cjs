@@ -83,7 +83,7 @@ async function accountPart(browser, account) {
   // 2. Sala nueva con 4: se configura sola como la última vez.
   ({ bots } = await roomWith(page, 4));
   check('en una sala nueva con 4 vuelve solo: 1 partida y 0 s de discusión', (await visible(page.getByText(/Como la última vez que fueron 4/), 10000)) && (await value(page, 'Partidas')) === 1 && (await value(page, 'Tiempo de discusión (seg)')) === 0);
-  check('marca esos ajustes como "como la última vez"', (await page.getByText('🕘 como la última vez').count()) === 2);
+  check('marca esos ajustes como "como la última vez"', (await page.getByText('🕘 como la última vez', { exact: true }).count()) === 2);
   await page.screenshot({ path: out('como-la-ultima-vez.png'), fullPage: true });
 
   // 3. Con 5 no se usa (es otra cantidad de jugadores); al volver a 4, sí.
