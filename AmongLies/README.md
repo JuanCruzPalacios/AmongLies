@@ -22,7 +22,7 @@ aleatorio** juega una ronda de cada uno, sorteados, con un marcador general.
 | **Dos verdades y una mentira** | Cada uno escribe tres frases sobre sí mismo y marca la mentira. En su presentación, los demás preguntan por el chat y votan cuál es la falsa. |
 | **Onda** | Por turnos, un psíquico ve un punto secreto en una escala (p. ej. Frío ↔ Caliente) y da una pista. Cada uno marca en su dial dónde cree que está; suma según qué tan cerca quedó. |
 | **En la frente** | Por turnos, uno tiene una carta que ven todos menos él. Hace preguntas de sí o no, los demás responden con botones (gana la mayoría) y arriesga. En el **modo edad** la carta es una edad y se adivina con un número. |
-| **Modo aleatorio** | El admin elige qué juegos entran y cuántos se juegan: se sortea un juego por vez (sin repetir el anterior), se juega una ronda corta y los puntos van a un marcador general. |
+| 🎲 **Modo aleatorio** | Reúne a todos los juegos (va primero y destacado en el lobby). Se sortea un juego por vez, sin repetir el anterior, se juega una ronda corta y los puntos van a un marcador general. Los ajustes de cada juego **se adaptan solos a la cantidad de jugadores** (p. ej. 10 jugadores → 2 impostores y una ronda más para encontrarlos; más tiempo de discusión y de ordenar en grupos grandes) y el admin puede cambiar cualquiera, juego por juego, o volver a automático. |
 
 Los tres juegos de deducción comparten las reglas de deducción: un juego tiene varias **partidas**; en cada partida
 se eligen los impostores, que siguen en todas sus **rondas**. La partida termina cuando se expulsa

@@ -44,7 +44,7 @@ Casos que cubre la suite (origen entre paréntesis):
 
 ## 2. Suite de tests
 
-363 tests en `apps/server/src/**/*.spec.ts`. Todos verifican **valores concretos**
+381 tests en `apps/server/src/**/*.spec.ts`. Todos verifican **valores concretos**
 (nada de `toBeDefined()`), incluyen el camino de error y los bordes.
 
 | Archivo | Qué prueba | Bordes destacados |
@@ -74,7 +74,9 @@ Casos que cubre la suite (origen entre paréntesis):
 | `truths/truths.engine.spec.ts` (Fase 9) | Dos verdades y una mentira | frases mezcladas sin la mentira marcada, el que presenta no vota, nadie adivina (+2), 2 presentaciones por ronda, quien no escribe no presenta, se va el que presenta sin saltear a nadie |
 | `wave/wave.engine.spec.ts` (Fase 9) | Onda | distancias 4/5, 9/10, 19/20; sólo el psíquico ve el punto; pista con números; el psíquico no marca; pista vencida; se va el psíquico |
 | `forehead/forehead.engine.spec.ts` (Fase 9) | En la frente y el modo edad | tildes, artículos, plural y un error de tipeo; palabras cortas sin tolerancia; empate = "no sé"; sin preguntas pero con intentos; edad exacta / a 5 / a 10 / a 11; el que tiene la carta nunca la recibe |
-| `mix/mix.engine.spec.ts` (Fase 9) | Modo aleatorio | sin juegos elegidos, ajustes rápidos (y los propios de cada juego), final del juego → marcador → otro juego, "Seguir" sin esperar, pausa, estadísticas por juego |
+| `mix/mix.auto.spec.ts` (Fase 9) | Ajuste inteligente del modo aleatorio | impostores recomendados de 3 a 40 jugadores (nunca ≥ inocentes), todos los juegos con 3, 4, 7, 12 y 40 jugadores dentro del rango de su schema, ajustes manuales de otro juego o fijos (`partidas`), impostores manuales recortados si se van jugadores |
+| `settings.spec.ts` (Fase 9) | Ajustes manuales por juego en el modo aleatorio | juego o ajuste inexistente, `rounds`/`partidas`, opción inválida de un select, texto en un número, clave sin juego, `null` vuelve a automático, las mismas claves en otro juego se ignoran |
+| `mix/mix.engine.spec.ts` (Fase 9) | Modo aleatorio | sin juegos elegidos, ajustes rápidos (y los propios de cada juego), 10 jugadores → 2 impostores, ajustes manuales que pisan a los automáticos, impostores manuales de más recortados, final del juego → marcador → otro juego, "Seguir" sin esperar, pausa, estadísticas por juego |
 
 Como los impostores se eligen al azar, la suite se corrió 5 veces seguidas para confirmar
 que no hay tests que pasen "por casualidad".
@@ -132,7 +134,7 @@ verifica valores concretos (fases recorridas, puntaje, lo que guardó la base) y
 
 | Grupo | Suites | Checks |
 |---|---|---|
-| Invitados (no tocan la base; **las corre el CI**) | `impostor`, `tiempo`, `dibujo`, `dibujo-celular`, `recarga`, `reconexion`, `servidor`, `salas-publicas`, `chat`, `carrera-al-entrar`, `sala-perdida`, `expulsado`, `ranking`, `verdades`, `onda`, `frente`, `aleatorio` | ≈197 |
+| Invitados (no tocan la base; **las corre el CI**) | `impostor`, `tiempo`, `dibujo`, `dibujo-celular`, `recarga`, `reconexion`, `servidor`, `salas-publicas`, `chat`, `carrera-al-entrar`, `sala-perdida`, `expulsado`, `ranking`, `verdades`, `onda`, `frente`, `aleatorio` | ≈207 |
 | Cuentas (crean cuentas temporales en Supabase y las borran al terminar) | `cuenta-y-estadisticas`, `amigos`, `workshop`, `moderacion`, `ajustes` | 81 |
 
 - `servidor` le manda al servidor lo que un cliente modificado podría mandar (votar dos veces,
@@ -145,7 +147,7 @@ verifica valores concretos (fases recorridas, puntaje, lo que guardó la base) y
 - Las cuentas de prueba se borran siempre (con reintentos); si una no se puede borrar, la
   suite falla. Después de cada corrida se verificó en la base que no quedaran usuarios de prueba.
 
-Las 22 suites (≈278 checks: algunos dependen de a quién le toque ser impostor) pasan contra el build de producción local; las de invitados también
+Las 22 suites (≈288 checks: algunos dependen de a quién le toque ser impostor) pasan contra el build de producción local; las de invitados también
 pasan con el servidor **sin** credenciales de Supabase, que es como corren en el CI.
 
 ## 6. Guardrails

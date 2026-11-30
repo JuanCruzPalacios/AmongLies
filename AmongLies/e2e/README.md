@@ -49,7 +49,7 @@ Las capturas quedan en `e2e/output/` (no se commitean).
 | `verdades` | Dos verdades y una mentira: escribir las frases, presentar, votar y revelar. |
 | `onda` | Onda: el psíquico ve el punto y da la pista (rechaza números), los demás marcan su dial. |
 | `frente` | En la frente en modo palabra y modo edad: la carta no le llega al que la tiene, preguntas por mayoría, respuesta normalizada. |
-| `aleatorio` | Modo aleatorio: elegir juegos, jugar uno tras otro, intermedio y marcador general. |
+| `aleatorio` | Modo aleatorio: destacado arriba, ajuste inteligente que cambia al entrar y salir 6 jugadores, ajuste manual por juego (y volver a automático) que se usa en la partida, jugar uno tras otro, intermedio y marcador general. |
 
 **Cuentas** (crean cuentas temporales confirmadas en Supabase y las borran al terminar):
 

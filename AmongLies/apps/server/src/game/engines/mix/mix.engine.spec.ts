@@ -29,7 +29,12 @@ function settingsWith(games: number, only: string[]) {
   return { ...settings, games };
 }
 
-function setup(games: number, only: string[]) {
+function setup(
+  games: number,
+  only: string[],
+  players = 4,
+  extra: Record<string, unknown> = {},
+) {
   const callbacks: jest.Mocked<EngineCallbacks> = {
     onStateUpdate: jest.fn(),
     onPhaseChange: jest.fn(),
@@ -38,8 +43,8 @@ function setup(games: number, only: string[]) {
   };
   const registration = getGameRegistration('mix')!;
   const engine = registration.create(
-    makePlayers(4),
-    settingsWith(games, only),
+    makePlayers(players),
+    { ...settingsWith(games, only), ...extra },
     callbacks,
     [],
     { locale: 'es' },
@@ -90,7 +95,7 @@ describe('MixEngine', () => {
     expect(current.settings.maxRoundsPerPartida).toBe(2);
   });
 
-  it('cada juego puede pisar sus ajustes para el modo aleatorio (Dos verdades: 2 presentan)', () => {
+  it('Dos verdades en el modo aleatorio: presentan 2', () => {
     const { engine, view } = setup(3, ['truths']);
     engine.start();
     const current = view().current as {
@@ -164,5 +169,46 @@ describe('MixEngine', () => {
     expect(view().current?.phase).toBe('writing');
     engine.resume();
     expect(view().current?.paused).toBe(false);
+  });
+
+  it('con 10 jugadores el Impostor se juega con 2 impostores y una ronda más', () => {
+    const { engine, view } = setup(3, ['impostor'], 10);
+    engine.start();
+    const current = view().current as {
+      settings: { impostorCount: number; maxRoundsPerPartida: number };
+    };
+    expect(current.settings.impostorCount).toBe(2);
+    expect(current.settings.maxRoundsPerPartida).toBe(3);
+  });
+
+  it('los ajustes manuales del admin pisan a los automáticos', () => {
+    const { engine, view } = setup(3, ['impostor'], 10, {
+      'impostor.impostorCount': 1,
+      'impostor.discussionTimeSeconds': 30,
+    });
+    engine.start();
+    const current = view().current as {
+      settings: { impostorCount: number; discussionTimeSeconds: number };
+    };
+    expect(current.settings.impostorCount).toBe(1);
+    expect(current.settings.discussionTimeSeconds).toBe(30);
+  });
+
+  it('nunca pone más impostores de los que admite la cantidad de jugadores', () => {
+    const { engine, view } = setup(3, ['impostor'], 4, {
+      'impostor.impostorCount': 5,
+    });
+    engine.start();
+    const current = view().current as { settings: { impostorCount: number } };
+    expect(current.settings.impostorCount).toBe(1);
+  });
+
+  it('los juegos de palabras usan las listas del idioma de la sala', () => {
+    const { engine, view } = setup(3, ['impostor']);
+    engine.start();
+    const current = view().current as {
+      settings: { selectedWordLists: string[] };
+    };
+    expect(current.settings.selectedWordLists.length).toBeGreaterThan(0);
   });
 });
