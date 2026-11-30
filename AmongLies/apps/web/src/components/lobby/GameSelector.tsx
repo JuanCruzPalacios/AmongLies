@@ -83,8 +83,8 @@ export function GameSelector() {
         <span className="h-px flex-1 bg-border" />
       </div>
 
-      {mixSelected ? (
-        // Con el modo aleatorio elegido, los juegos sueltos van compactos para que sus ajustes queden a mano.
+      {room.selectedGameId ? (
+        // Con un juego elegido, la lista va compacta para que sus ajustes queden a mano.
         <div className="grid grid-cols-2 gap-2">
           {MIX_GAMES.map((game) => (
             <button
@@ -92,10 +92,16 @@ export function GameSelector() {
               type="button"
               onClick={() => handleSelect(game.id)}
               disabled={!isAdmin}
-              className="flex items-center gap-2 rounded-xl border border-border bg-bg-surface px-3 py-2 text-left text-sm hover:border-primary/50 cursor-pointer disabled:cursor-default"
+              aria-pressed={room.selectedGameId === game.id}
+              className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm cursor-pointer disabled:cursor-default ${
+                room.selectedGameId === game.id
+                  ? "border-primary bg-primary/10 shadow-[0_0_15px_var(--color-primary-glow)] font-semibold"
+                  : "border-border bg-bg-surface hover:border-primary/50"
+              }`}
             >
               <span className="text-lg">{game.emoji}</span>
-              <span className="truncate">{game.name[locale]}</span>
+              <span className="truncate flex-1">{game.name[locale]}</span>
+              {room.selectedGameId === game.id && <span className="text-primary">✓</span>}
             </button>
           ))}
         </div>

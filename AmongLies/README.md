@@ -30,6 +30,13 @@ a todos los impostores (ganan los inocentes) o cuando quedan tantos impostores c
 Mínimo 4 jugadores, sin máximo. Los juegos de fiesta se juegan por rondas, cada uno suma sus
 propios puntos (no hay equipos) y entre ronda y ronda se muestra el puntaje.
 
+**Ajuste inteligente y configuración recordada:** los ajustes de cada juego se adaptan solos a
+la cantidad de jugadores (p. ej. 10 jugadores → 2 impostores y más tiempo de discusión) y se
+recalculan cuando entra o sale alguien. Si el admin tiene cuenta, al empezar se guarda cómo
+configuró ese juego para esa cantidad de jugadores, y la próxima vez que sea admin con ese juego
+y esa cantidad se configura solo igual. Prioridad: lo que se cambia en el lobby › lo de la última
+vez › el ajuste inteligente; "Volver a automático" vuelve al inteligente.
+
 **Reglas configurables por el admin de la sala:** cantidad de partidas e impostores, tope de
 rondas, tiempos de turno, discusión y votación, pista de categoría para el impostor, voto
 secreto, voto "saltear", desempate (nadie sale / re-votar / al azar), listas de palabras y los
@@ -87,7 +94,8 @@ AmongLies/
   timers con pausa, pantalla de puntos, salida de jugadores) y `MixEngine` arma el modo
   aleatorio envolviendo a los otros motores. Todos se registran en un registry de juegos.
 - **Supabase:** autenticación (el servidor verifica los JWT con el JWKS público) y base de datos
-  — `profiles`, `player_stats`, `friendships`, `workshop_items`, `workshop_likes`, `reports` —
+  — `profiles`, `player_stats`, `friendships`, `workshop_items`, `workshop_likes`, `reports`,
+  `game_setting_memories` —
   con **RLS en todas las tablas**. El navegador sólo lee lo público o lo propio; escribe el
   servidor con la clave secreta. Sin Redis: una sola instancia.
 

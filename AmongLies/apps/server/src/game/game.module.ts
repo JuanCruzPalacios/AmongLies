@@ -5,6 +5,7 @@ import { RoomModule } from '../room/room.module.js';
 import { RoomGateway } from '../room/room.gateway.js';
 import { AuthService } from '../auth/auth.service.js';
 import { StatsService } from '../stats/stats.service.js';
+import { SettingsMemoryService } from '../stats/settings-memory.service.js';
 import { SocialModule } from '../social/social.module.js';
 import { WorkshopModule } from '../workshop/workshop.module.js';
 import { ModerationGateway } from '../moderation/moderation.gateway.js';
@@ -18,6 +19,7 @@ import { ModerationGateway } from '../moderation/moderation.gateway.js';
     RoomGateway,
     AuthService,
     StatsService,
+    SettingsMemoryService,
     ModerationGateway,
   ],
   exports: [GameService],

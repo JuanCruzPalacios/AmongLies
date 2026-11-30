@@ -7,7 +7,6 @@ import {
   MIX_GAMES,
   MIX_HIGHLIGHTS,
   MIX_LOCKED_KEYS,
-  autoMixSettings,
   mixIncludeKey,
   mixManualSettings,
   mixOverrideKey,
@@ -18,6 +17,7 @@ import {
 } from "@amonglies/shared";
 import { useTranslation } from "@/hooks/useTranslation";
 import { SettingControl } from "./SettingControl";
+import { SettingSourceTag, SmartSettingsHeader, settingSource } from "./SmartSettings";
 
 interface Props {
   room: Room;
@@ -38,18 +38,21 @@ export function MixSettingsPanel({ room, isAdmin, onChange }: Props) {
   const players = Math.max(inRoom, GAME_MIX.minPlayers);
   const gamesSchema = GAME_MIX.settingsSchema.find((s) => s.key === "games")!;
   const included = MIX_GAMES.filter((g) => settings[mixIncludeKey(g.id)] !== false);
-  const anyManual = MIX_GAMES.some((g) => Object.keys(mixManualSettings(g.id, settings)).length > 0);
-
+  // Todo lo cambiado o recordado vuelve al ajuste inteligente.
   function resetAll() {
-    const values: Record<string, unknown> = {};
-    for (const g of MIX_GAMES) for (const key of Object.keys(mixManualSettings(g.id, settings))) values[mixOverrideKey(g.id, key)] = null;
-    onChange(values);
+    const meta = room.gameSettingsMeta;
+    const keys = new Set([...(meta?.manual ?? []), ...(meta?.remembered ?? [])]);
+    for (const g of MIX_GAMES) for (const key of Object.keys(mixManualSettings(g.id, settings))) keys.add(mixOverrideKey(g.id, key));
+    onChange(Object.fromEntries([...keys].map((k) => [k, null])));
   }
 
   return (
     <div className="space-y-5">
       <div>
-        <label className="text-sm text-text-secondary block mb-1">{gamesSchema.label[locale]}</label>
+        <div className="flex items-center gap-2 mb-1">
+          <label className="text-sm text-text-secondary flex-1">{gamesSchema.label[locale]}</label>
+          <SettingSourceTag source={settingSource(room, "games")} isAdmin={isAdmin} onReset={() => onChange({ games: null })} />
+        </div>
         <SettingControl
           schema={gamesSchema}
           value={settings.games ?? gamesSchema.default}
@@ -60,15 +63,7 @@ export function MixSettingsPanel({ room, isAdmin, onChange }: Props) {
         />
       </div>
 
-      <div className="rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm space-y-1">
-        <p className="font-semibold">✨ {inRoom < GAME_MIX.minPlayers ? t("mix.smart.title_min", { n: players }) : t("mix.smart.title", { n: players })}</p>
-        <p className="text-text-secondary text-xs">{t("mix.smart.hint")}</p>
-        {isAdmin && anyManual && (
-          <button onClick={resetAll} className="text-xs text-primary underline cursor-pointer">
-            {t("mix.smart.reset_all")}
-          </button>
-        )}
-      </div>
+      <SmartSettingsHeader room={room} players={players} isAdmin={isAdmin} onResetAll={resetAll} />
 
       <div className="space-y-2">
         <div className="flex items-baseline justify-between">
@@ -77,7 +72,7 @@ export function MixSettingsPanel({ room, isAdmin, onChange }: Props) {
         </div>
         {included.length === 0 && <p className="text-xs text-accent">{t("mix.error.no_games")}</p>}
         {MIX_GAMES.map((game) => (
-          <GameRow key={game.id} game={game} settings={settings} players={players} isAdmin={isAdmin} onChange={onChange} />
+          <GameRow key={game.id} room={room} game={game} settings={settings} players={players} isAdmin={isAdmin} onChange={onChange} />
         ))}
       </div>
     </div>
@@ -85,12 +80,14 @@ export function MixSettingsPanel({ room, isAdmin, onChange }: Props) {
 }
 
 function GameRow({
+  room,
   game,
   settings,
   players,
   isAdmin,
   onChange,
 }: {
+  room: Room;
   game: GameDefinition;
   settings: GameSettingsValues;
   players: number;
@@ -101,8 +98,10 @@ function GameRow({
   const [open, setOpen] = useState(false);
   const enabled = settings[mixIncludeKey(game.id)] !== false;
   const manual = mixManualSettings(game.id, settings);
-  const manualCount = Object.keys(manual).length;
-  const auto = autoMixSettings(game, players);
+  // Los ajustes propios de este juego: cambiados en el lobby o recordados de la última vez.
+  const sources = Object.keys(manual).map((k) => settingSource(room, mixOverrideKey(game.id, k)));
+  const manualCount = sources.filter((src) => src === "manual").length;
+  const rememberedCount = sources.filter((src) => src === "remembered").length;
   const effective = resolveMixGameSettings(game, settings, players);
   const editable = game.settingsSchema.filter((s) => !MIX_LOCKED_KEYS.includes(s.key));
   const name = `${game.emoji} ${game.name[locale]}`;
@@ -124,10 +123,14 @@ function GameRow({
             <span className="font-semibold text-sm">{name}</span>
             <span
               className={`text-[10px] font-bold uppercase tracking-wider rounded px-1.5 py-0.5 ${
-                manualCount > 0 ? "bg-accent/15 text-accent" : "bg-primary/15 text-primary"
+                manualCount + rememberedCount > 0 ? "bg-accent/15 text-accent" : "bg-primary/15 text-primary"
               }`}
             >
-              {manualCount > 0 ? t("mix.custom", { n: manualCount }) : t("mix.auto")}
+              {manualCount > 0
+                ? t("mix.custom", { n: manualCount })
+                : rememberedCount > 0
+                  ? `🕘 ${t("smart.last_time")}`
+                  : t("mix.auto")}
             </span>
           </div>
           <p className="text-xs text-text-muted truncate">
@@ -155,24 +158,15 @@ function GameRow({
             <div className="border-t border-border px-3 py-3 space-y-3">
               {editable.map((schema) => {
                 const key = mixOverrideKey(game.id, schema.key);
-                const isManual = schema.key in manual;
                 return (
                   <div key={schema.key}>
                     <div className="flex items-center gap-2 mb-1">
                       <label className="text-xs text-text-secondary flex-1">{schema.label[locale]}</label>
-                      {isManual ? (
-                        isAdmin && (
-                          <button
-                            onClick={() => onChange({ [key]: null })}
-                            className="text-[11px] text-primary underline cursor-pointer"
-                            title={t("mix.auto_value", { value: formatValue(schema, auto[schema.key], locale) })}
-                          >
-                            {t("mix.back_to_auto")}
-                          </button>
-                        )
-                      ) : (
-                        <span className="text-[11px] text-text-muted">{t("mix.auto").toLowerCase()}</span>
-                      )}
+                      <SettingSourceTag
+                        source={schema.key in manual ? settingSource(room, key) : "auto"}
+                        isAdmin={isAdmin}
+                        onReset={() => onChange({ [key]: null })}
+                      />
                     </div>
                     <SettingControl
                       schema={schema}
@@ -185,7 +179,7 @@ function GameRow({
                   </div>
                 );
               })}
-              {isAdmin && manualCount > 0 && (
+              {isAdmin && manualCount + rememberedCount > 0 && (
                 <button
                   onClick={() => onChange(Object.fromEntries(Object.keys(manual).map((k) => [mixOverrideKey(game.id, k), null])))}
                   className="text-xs text-primary underline cursor-pointer"
@@ -199,13 +193,6 @@ function GameRow({
       </AnimatePresence>
     </div>
   );
-}
-
-function formatValue(schema: GameDefinition["settingsSchema"][number], value: unknown, locale: "es" | "en"): string {
-  if (schema.type === "select") return schema.options?.find((o) => o.value === value)?.label[locale] ?? String(value);
-  if (schema.type === "boolean") return value ? "✓" : "✗";
-  if (value === 0 && schema.zeroLabel) return schema.zeroLabel[locale];
-  return String(value);
 }
 
 type T = (key: string, params?: Record<string, string | number>) => string;

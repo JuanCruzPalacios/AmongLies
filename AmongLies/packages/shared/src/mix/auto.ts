@@ -1,6 +1,7 @@
 import type { GameDefinition, GameId, GameSettingsValues } from '../types/game';
 import { MIX_GAMES } from '../constants/games';
 import { maxImpostorsFor, recommendedImpostors } from '../utils/impostors';
+import { clampToSchema, schemaDefaults } from '../settings/smart';
 
 /**
  * Ajuste inteligente del modo aleatorio. Cada juego se juega como una ronda
@@ -39,12 +40,6 @@ export function parseMixOverrideKey(
   if (!game || MIX_LOCKED_KEYS.includes(key)) return null;
   if (!game.settingsSchema.some((s) => s.key === key)) return null;
   return { game, key };
-}
-
-export function schemaDefaults(def: GameDefinition): GameSettingsValues {
-  const values: GameSettingsValues = {};
-  for (const schema of def.settingsSchema) values[schema.key] = schema.default;
-  return values;
 }
 
 const clamp = (n: number, min: number, max: number) =>
@@ -100,12 +95,7 @@ export function autoMixSettings(
     }
   }
   // Por las dudas, todo dentro del rango del schema.
-  for (const schema of def.settingsSchema) {
-    const v = base[schema.key];
-    if (schema.type === 'number' && typeof v === 'number')
-      base[schema.key] = clamp(v, schema.min ?? -Infinity, schema.max ?? Infinity);
-  }
-  return base;
+  return clampToSchema(def, base);
 }
 
 /** Los ajustes manuales de un juego guardados en los ajustes del modo aleatorio. */

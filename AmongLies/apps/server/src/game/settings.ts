@@ -70,7 +70,8 @@ export function sanitizeGameSettings(
 
 /**
  * Ajustes manuales de cada juego dentro del modo aleatorio (`impostor.impostorCount`).
- * Se validan con el schema de ese juego; `null` vuelve al ajuste automático.
+ * Se validan con el schema de ese juego; `null` vuelve al ajuste automático
+ * (queda guardado como `null` para que tampoco se use lo recordado).
  */
 function sanitizeMixOverrides(
   raw: Record<string, unknown>,
@@ -80,7 +81,7 @@ function sanitizeMixOverrides(
     const parsed = parseMixOverrideKey(key);
     if (!parsed) continue;
     if (value === null) {
-      delete next[key];
+      next[key] = null;
       continue;
     }
     const schema = parsed.game.settingsSchema.find(

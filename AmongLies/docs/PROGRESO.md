@@ -341,9 +341,26 @@ juego, mergeada con `--no-ff`). Ideas y reglas de partida en la rama `ideas/jueg
   `partidas`/`rounds` quedan fijos en 1. En el lobby cada juego muestra un resumen ("2
   impostores · hasta 3 rondas · 100 s de discusión"), "Auto" o "Personalizado (n)" y un editor.
   Los impostores nunca pasan el máximo para los jugadores que hay. Sin cambios en la base.
+- **Ajuste inteligente en todos los juegos y configuración recordada por cuenta** (pedido de
+  Juan): `smartGameSettings` (`packages/shared/src/settings/smart.ts`) da los valores por
+  defecto de cada juego según los jugadores — con 4 quedan los de siempre; impostores
+  recomendados, discusión 120 + 10 s por jugador arriba de 6 (tope 240), votación 30 + 3 s por
+  jugador arriba de 8 (tope 60), más tiempo para ordenar en Ranking y para votar en Dos
+  verdades. Los ajustes de la sala salen de tres capas (`settings/layers.ts`): inteligente ›
+  lo que el admin usó la última vez con ese juego y esa cantidad de jugadores › lo cambiado en
+  el lobby (`null` = volver al inteligente, ignorando lo recordado). El servidor
+  (`LobbySettings` en `apps/server/src/game/lobby-settings.ts`) recalcula al elegir juego, al
+  entrar o salir alguien, al cambiar el admin o el idioma, y al volver al lobby; manda
+  `room.gameSettingsMeta` para que el lobby marque cada ajuste como "auto", "como la última
+  vez" o "cambiado". **Al empezar un juego** guarda en `game_setting_memories` (tabla nueva,
+  migración `20261130150000`, RLS: cada uno ve lo suyo, escribe sólo el servidor, se borra con
+  la cuenta) lo que difiere del ajuste inteligente para esa cantidad de jugadores; si no
+  difiere nada, borra la fila. Las listas de palabras no se recuerdan. Lo recordado se vuelve a
+  validar con el schema al leerlo. Los invitados tienen el ajuste inteligente pero no memoria
+  (el lobby les sugiere iniciar sesión). Con un juego elegido, la lista de juegos va compacta.
 - Se arregló de paso un bug viejo: los errores de las acciones del juego no se mostraban en
   la pantalla de juego (ahora aparece el aviso).
-- **Probado:** 381 tests unitarios; suites nuevas `ranking`, `verdades`, `onda`, `frente`
+- **Probado:** 396 tests unitarios; suites nuevas `ranking`, `verdades`, `onda`, `frente`
   (modo palabra y modo edad) y `aleatorio`, más la regresión de las suites de invitados.
 
 ## Pendientes de Juan (no los puede hacer Claude)

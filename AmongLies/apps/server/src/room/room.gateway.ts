@@ -14,12 +14,9 @@ import type { GuestIdentity, Player, SocketAuth } from '@amonglies/shared';
 import {
   RECONNECT_GRACE_PERIOD_MS,
   containsProfanity,
-  getGameDefinition,
-  getWordListsForGame,
 } from '@amonglies/shared';
 import { RoomStore } from './room.store.js';
 import { parseIdentity, sanitizeRoomSettings } from './room.validation.js';
-import { WORD_LISTS_KEY } from '../game/settings.js';
 import { GameGateway } from '../game/game.gateway.js';
 import { PlayerService } from '../player/player.service.js';
 import { AuthService } from '../auth/auth.service.js';
@@ -203,6 +200,7 @@ export class RoomGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
     client.emit('room:joined', { room, playerId: player.id });
     client.to(code).emit('room:player-joined', { player });
+    this.gameGateway.onPlayersChanged(code);
   }
 
   @SubscribeMessage('room:leave')
@@ -256,23 +254,10 @@ export class RoomGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const previousLocale = room.settings.locale;
     room.settings = sanitizeRoomSettings(data, room.settings);
 
-    // Las listas de palabras son por idioma: al cambiarlo se eligen todas las del nuevo.
-    if (
-      room.settings.locale !== previousLocale &&
-      WORD_LISTS_KEY in room.gameSettings
-    ) {
-      // Las que sirven para el juego elegido (el Dibujo sólo usa las dibujables).
-      const game = room.selectedGameId
-        ? getGameDefinition(room.selectedGameId)
-        : undefined;
-      if (game)
-        room.gameSettings[WORD_LISTS_KEY] = getWordListsForGame(
-          game,
-          room.settings.locale,
-        ).map((list) => list.id);
-    }
-
     this.server.to(session.roomCode).emit('room:updated', { room });
+    // Las listas de palabras son por idioma: al cambiarlo se eligen todas las del nuevo.
+    if (room.settings.locale !== previousLocale)
+      this.gameGateway.onLocaleChanged(room.code);
   }
 
   @SubscribeMessage('room:transfer-admin')
@@ -295,6 +280,7 @@ export class RoomGateway implements OnGatewayConnection, OnGatewayDisconnect {
     room.adminId = newAdmin.id;
 
     this.server.to(session.roomCode).emit('room:updated', { room });
+    this.gameGateway.onAdminChanged(room.code);
   }
 
   // ─── Helpers ─────────────────────────────────────────────────────────────
