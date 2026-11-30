@@ -6,3 +6,5 @@ export * from './party/ranking';
 export * from './party/wave';
 export * from './party/forehead';
 export * from './mix/auto';
+export * from './settings/smart';
+export * from './settings/layers';

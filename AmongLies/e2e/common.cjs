@@ -174,7 +174,7 @@ async function login(browser, account, options) {
   const page = await newPage(browser, options);
   await page.goto(`${WEB}/login`, { timeout: 90000 });
   await page.getByLabel('Email').fill(account.email);
-  await page.getByLabel('Contraseña').fill(PASSWORD);
+  await page.getByLabel('Contraseña').fill(account.password ?? PASSWORD);
   await page.getByRole('button', { name: 'Iniciar sesión' }).last().click();
   await page.waitForURL(WEB + '/', { timeout: 60000 });
   // El apodo se completa con el usuario de la cuenta apenas carga el perfil.

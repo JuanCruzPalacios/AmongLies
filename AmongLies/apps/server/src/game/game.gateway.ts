@@ -9,14 +9,19 @@ import { Server, Socket } from 'socket.io';
 import { GATEWAY_OPTIONS } from '../gateway.options.js';
 import { v4 as uuid } from 'uuid';
 import type { ChatMessage, GameAction, GameId, Room } from '@amonglies/shared';
-import { getGameDefinition, getWordListById } from '@amonglies/shared';
+import {
+  getGameDefinition,
+  getWordListById,
+  settingsToRemember,
+} from '@amonglies/shared';
 import { GameService } from './game.service.js';
-import { getDefaultGameSettings, sanitizeGameSettings } from './settings.js';
+import { LobbySettings } from './lobby-settings.js';
 import { getDecider } from '@amonglies/shared';
 import { RoomStore } from '../room/room.store.js';
 import { PlayerService } from '../player/player.service.js';
 import { StatsService } from '../stats/stats.service.js';
 import { WorkshopService } from '../workshop/workshop.service.js';
+import { SettingsMemoryService } from '../stats/settings-memory.service.js';
 
 @WebSocketGateway(GATEWAY_OPTIONS)
 export class GameGateway {
@@ -29,7 +34,13 @@ export class GameGateway {
     private readonly playerService: PlayerService,
     private readonly statsService: StatsService,
     private readonly workshopService: WorkshopService,
-  ) {}
+    private readonly memoryService: SettingsMemoryService,
+  ) {
+    roomStore.onRoomDeleted((code) => this.lobbySettings.delete(code));
+  }
+
+  /** Ajustes del juego elegido de cada sala (inteligente + recordado + cambiado). */
+  private readonly lobbySettings = new Map<string, LobbySettings>();
 
   @SubscribeMessage('game:select')
   handleSelectGame(
@@ -44,11 +55,11 @@ export class GameGateway {
     if (!definition || definition.id === room.selectedGameId) return;
 
     room.selectedGameId = definition.id;
-    room.gameSettings = getDefaultGameSettings(
-      definition,
-      room.settings.locale,
-    );
-    this.server.to(room.code).emit('room:updated', { room });
+    const lobby = this.lobbySettings.get(room.code);
+    if (lobby) lobby.select(definition);
+    else this.lobbySettings.set(room.code, new LobbySettings(definition));
+    this.refreshSettings(room);
+    void this.loadMemories(room);
   }
 
   @SubscribeMessage('game:update-settings')
@@ -60,15 +71,103 @@ export class GameGateway {
     if (!room || room.state !== 'lobby' || !room.selectedGameId) return;
 
     await this.loadWorkshopLists(client, room, data);
-    const definition = getGameDefinition(room.selectedGameId)!;
-    room.gameSettings = sanitizeGameSettings(
-      definition,
+    const lobby = this.lobbyFor(room);
+    if (!lobby) return;
+    lobby.applyInput(
       data,
-      room.gameSettings,
       room.settings.locale,
       this.roomStore.getCustomLists(room.code),
     );
+    this.refreshSettings(room);
+  }
+
+  // ─── Ajuste inteligente y configuración recordada ───────────────────────
+
+  private lobbyFor(room: Room): LobbySettings | undefined {
+    const def = room.selectedGameId
+      ? getGameDefinition(room.selectedGameId)
+      : undefined;
+    if (!def) return undefined;
+    let lobby = this.lobbySettings.get(room.code);
+    if (!lobby || lobby.game.id !== def.id) {
+      lobby = new LobbySettings(def);
+      this.lobbySettings.set(room.code, lobby);
+    }
+    return lobby;
+  }
+
+  /** Recalcula los ajustes con los jugadores que hay y los manda a la sala. */
+  private refreshSettings(room: Room): void {
+    const lobby = this.lobbyFor(room);
+    if (!lobby || room.state !== 'lobby') return;
+    const { values, meta } = lobby.resolve(
+      room.players.length,
+      room.settings.locale,
+    );
+    room.gameSettings = values;
+    room.gameSettingsMeta = meta;
     this.server.to(room.code).emit('room:updated', { room });
+  }
+
+  /** La cuenta del admin (los invitados no tienen configuración guardada). */
+  private adminUserId(room: Room): string | null {
+    return this.playerService.getUserIdByPlayerId(room.adminId);
+  }
+
+  /** Trae cómo configuró el admin este juego otras veces y recalcula. */
+  private async loadMemories(room: Room): Promise<void> {
+    const lobby = this.lobbyFor(room);
+    if (!lobby) return;
+    const userId = this.adminUserId(room);
+    const gameId = lobby.game.id;
+    const key = userId ? `${userId}:${gameId}` : null;
+    if (!lobby.needsMemory(key)) return;
+    const memories = userId
+      ? await this.memoryService.load(userId, gameId)
+      : {};
+    // Si mientras tanto cambió el juego o el admin, esto ya no sirve.
+    const current = this.roomStore.getRoom(room.code);
+    if (
+      !current ||
+      this.lobbyFor(current) !== lobby ||
+      lobby.game.id !== gameId
+    )
+      return;
+    if (this.adminUserId(current) !== userId) return;
+    lobby.setMemories(key, memories);
+    this.refreshSettings(current);
+  }
+
+  /** Entró o se fue alguien: el ajuste inteligente se adapta a la nueva cantidad. */
+  onPlayersChanged(roomCode: string): void {
+    const room = this.roomStore.getRoom(roomCode);
+    if (room?.state === 'lobby' && room.selectedGameId)
+      this.refreshSettings(room);
+  }
+
+  /** Cambió el admin: se usa la configuración guardada del nuevo. */
+  onAdminChanged(roomCode: string): void {
+    const room = this.roomStore.getRoom(roomCode);
+    if (room?.selectedGameId) void this.loadMemories(room);
+  }
+
+  /** Cambió el idioma de la sala: las listas de palabras pasan a las del idioma nuevo. */
+  onLocaleChanged(roomCode: string): void {
+    const room = this.roomStore.getRoom(roomCode);
+    if (!room) return;
+    this.lobbyFor(room)?.resetWordLists();
+    this.refreshSettings(room);
+  }
+
+  /** Al empezar, se guarda cómo se configuró este juego con esta cantidad de jugadores. */
+  private rememberSettings(room: Room): void {
+    const lobby = this.lobbyFor(room);
+    const userId = this.adminUserId(room);
+    if (!lobby || !userId) return;
+    const players = room.players.length;
+    const values = settingsToRemember(lobby.game, players, room.gameSettings);
+    lobby.remember(players, values);
+    void this.memoryService.save(userId, lobby.game.id, players, values);
   }
 
   /**
@@ -158,6 +257,8 @@ export class GameGateway {
         const updatedRoom = this.roomStore.setState(roomCode, 'lobby');
         if (updatedRoom)
           this.server.to(roomCode).emit('room:updated', { room: updatedRoom });
+        // Si cambió la cantidad de jugadores durante el juego, se readapta.
+        this.onPlayersChanged(roomCode);
       },
     });
 
@@ -166,6 +267,7 @@ export class GameGateway {
       return;
     }
 
+    this.rememberSettings(room);
     this.server.to(roomCode).emit('room:updated', { room });
     this.broadcastGameState(roomCode);
   }
@@ -255,6 +357,8 @@ export class GameGateway {
       newAdminId: result.newAdminId,
     });
     this.resumeIfNobodyMissing(roomCode);
+    this.onPlayersChanged(roomCode);
+    if (result.newAdminId) this.onAdminChanged(roomCode);
   }
 
   private resumeIfNobodyMissing(roomCode: string): void {

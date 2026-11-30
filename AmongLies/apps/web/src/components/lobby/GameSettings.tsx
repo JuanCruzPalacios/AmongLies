@@ -9,6 +9,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { PresetTools, useMyWorkshop } from "./WorkshopLobbyTools";
 import { SettingControl } from "./SettingControl";
 import { MixSettingsPanel } from "./MixSettingsPanel";
+import { SettingSourceTag, SmartSettingsHeader, settingSource } from "./SmartSettings";
 
 /** Muestra los ajustes guardados en la sala. Sólo el admin puede cambiarlos (el servidor los valida). */
 export function GameSettings() {
@@ -71,18 +72,38 @@ export function GameSettings() {
               onChange={(values) => isAdmin && getSocket().emit("game:update-settings", values)}
             />
           ) : (
-            game.settingsSchema.map((schema) => (
+            <>
+            <SmartSettingsHeader
+              room={room}
+              players={Math.max(room.players.length, game.minPlayers)}
+              isAdmin={isAdmin}
+              onResetAll={() => {
+                const meta = room.gameSettingsMeta;
+                const keys = [...(meta?.manual ?? []), ...(meta?.remembered ?? [])];
+                getSocket().emit("game:update-settings", Object.fromEntries(keys.map((k) => [k, null])));
+              }}
+            />
+            {game.settingsSchema.map((schema) => (
               <div key={schema.key}>
-                <label className="text-sm text-text-secondary block mb-1">{schema.label[locale]}</label>
+                <div className="flex items-center gap-2 mb-1">
+                  <label className="text-sm text-text-secondary flex-1">{schema.label[locale]}</label>
+                  <SettingSourceTag
+                    source={settingSource(room, schema.key)}
+                    isAdmin={isAdmin}
+                    onReset={() => updateSetting(schema.key, null)}
+                  />
+                </div>
                 <SettingControl
                   schema={schema}
                   value={settings[schema.key] ?? schema.default}
                   onChange={(value) => updateSetting(schema.key, value)}
                   disabled={!isAdmin}
                   locale={locale}
+                  ariaLabel={schema.label[locale]}
                 />
               </div>
-            ))
+            ))}
+            </>
           )}
         </div>
       </div>

@@ -222,7 +222,7 @@ describe('sanitizeGameSettings en el modo aleatorio', () => {
       withOverride,
       'es',
     );
-    expect('wave.guessTimeSeconds' in back).toBe(false);
+    expect(back['wave.guessTimeSeconds']).toBeNull();
   });
 
   it('en los demás juegos esas claves se ignoran', () => {

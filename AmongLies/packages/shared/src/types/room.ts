@@ -1,3 +1,4 @@
+import type { GameSettingsMeta } from '../settings/layers';
 import type { Locale } from './common';
 import type { Player } from './player';
 import type { ChatMessage } from './chat';
@@ -21,6 +22,8 @@ export interface Room {
   selectedGameId: GameId | null;
   /** Ajustes del juego elegido, validados por el servidor. */
   gameSettings: GameSettingsValues;
+  /** De dónde sale cada ajuste: inteligente, de la última vez o cambiado en el lobby. */
+  gameSettingsMeta?: GameSettingsMeta;
   chat: ChatMessage[];
   createdAt: number;
   /** Listas del workshop que el admin sumó a la sala (sin las palabras). */

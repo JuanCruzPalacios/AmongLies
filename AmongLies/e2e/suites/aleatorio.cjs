@@ -81,7 +81,8 @@ function player(name, code) {
   await sleep(500);
   await page.screenshot({ path: out('lobby.png'), fullPage: true });
   // Y se puede volver a automático, ajuste por ajuste.
-  await page.getByRole('button', { name: 'Volver a automático' }).click();
+  // El de la discusión (el de "Cantidad de juegos", que también se cambió, va primero).
+  await page.getByRole('button', { name: 'Volver a automático' }).last().click();
   check('"Volver a automático" borra el ajuste manual', await waitFor(() => !('impostor.discussionTimeSeconds' in bots[0].room.gameSettings), 5000));
   await page.getByText('Personalizado (1)').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
   await discussion.focus();
